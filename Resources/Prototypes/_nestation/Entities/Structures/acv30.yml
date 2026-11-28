@@ -11,7 +11,8 @@
     noRot: false
     drawdepth: OverMobs
     layers:
-    - state: acv30
+    - state: tracks
+    - state: hull
   - type: Physics
     bodyType: Kinematic
     sleepingAllowed: false
@@ -39,6 +40,10 @@
       path: /Audio/Effects/metal_break1.ogg
     detonationSound:
       path: /Audio/Effects/explosion1.ogg
+    turretSound:
+      path: /Audio/Weapons/Guns/Gunshots/rpgfire.ogg
+    turret: Acv30Turret
+    turretProjectile: BulletRocket
     wreck: Acv30Wreck
 
 - type: entity
@@ -78,6 +83,12 @@
     energy: 3
     softness: 1
     castShadows: false
+  - type: AmbientSound
+    enabled: true
+    sound:
+      path: /Audio/Effects/fire.ogg
+    range: 14
+    volume: -2
   - type: Acv30Wreck
     screamSound:
       path: /Audio/_Nestation/Acv30/crew_screams_muffled.ogg
@@ -132,13 +143,49 @@
       offset: 0,2
 
 - type: entity
-  id: Acv30FireAmbience
+  id: Acv30Turret
   parent: Acv30EffectBase
-  name: рёв огня
+  name: башня ACV-30
   components:
-  - type: AmbientSound
-    enabled: true
-    sound:
-      path: /Audio/Effects/fire.ogg
-    range: 10
-    volume: -8
+  - type: Sprite
+    sprite: Vehicles/acv30_turret.rsi
+    noRot: false
+    drawdepth: Doors
+    layers:
+    - state: turret
+
+- type: entity
+  id: Acv30MuzzleFlash
+  parent: Acv30EffectBase
+  name: вспышка выстрела
+  components:
+  - type: Sprite
+    sprite: Vehicles/acv30_muzzle.rsi
+    noRot: false
+    drawdepth: Effects
+    layers:
+    - state: flash
+      shader: unshaded
+      offset: 0,-1.85
+  - type: PointLight
+    color: "#ffb347"
+    radius: 7
+    energy: 6
+    softness: 1
+    castShadows: false
+  - type: TimedDespawn
+    lifetime: 0.3
+
+- type: entity
+  id: Acv30MuzzleSmoke
+  parent: Acv30EffectBase
+  name: пороховой дым
+  components:
+  - type: Sprite
+    sprite: Vehicles/acv30_muzzle.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: puff
+  - type: TimedDespawn
+    lifetime: 1.68

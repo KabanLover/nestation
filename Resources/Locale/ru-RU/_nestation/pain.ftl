@@ -17,3 +17,13 @@ entity-effect-guidebook-pain-overdose-fentanyldepression = Угнетает ды
 entity-effect-guidebook-pain-overdose-fentanylpressure = Опасно снижает давление при кровопотере.
 entity-effect-guidebook-pain-cure-respiratoryantidote = Снимает угнетение дыхания.
 entity-effect-guidebook-pain-cure-heartrestart = Запускает остановившееся сердце.
+alerts-pain-none-name = [color=green]Боли нет[/color]
+alerts-pain-none-desc = Вы не чувствуете боли.
+alerts-pain-weak-name = [color=yellow]Слабая боль[/color]
+alerts-pain-weak-desc = Вы чувствуете слабую боль. Помогает парацетамол.
+alerts-pain-medium-name = [color=orange]Средняя боль[/color]
+alerts-pain-medium-desc = Боль замедляет вас, вы постанываете. Помогает трамадол.
+alerts-pain-strong-name = [color=red]Сильная боль[/color]
+alerts-pain-strong-desc = Боль сильно замедляет вас и кружит голову. Помогает только фентанил.
+alerts-pain-extreme-name = [color=gray]Очень сильная боль[/color]
+alerts-pain-extreme-desc = Болевой шок, вы теряете сознание. Помогает только фентанил.

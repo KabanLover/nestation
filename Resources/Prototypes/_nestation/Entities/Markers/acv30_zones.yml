@@ -53,3 +53,31 @@
   - type: Acv30Zone
     kind: Detonation
     size: 6,6
+
+- type: entity
+  id: Acv30ZoneTurretTarget
+  parent: Acv30ZoneBase
+  name: ACV-30 turret target
+  components:
+  - type: Sprite
+    layers:
+    - state: ai
+  - type: Acv30Zone
+    kind: TurretTarget
+    size: 1,1
+
+- type: entity
+  id: Acv30ZoneMissionSpawn
+  parent: Acv30ZoneBase
+  name: ACV-30 mission spawn zone
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: timed
+  - type: Acv30Zone
+    kind: Spawn
+    size: 4,3
+    autoSpawn: false
+    missionId: dday
+    spawnDelay: 0

@@ -76,6 +76,8 @@ public sealed partial class MarineReactionSystem : EntitySystem
         return IsSouth(player, now);
     }
 
+    public bool IsSouthPlayer(EntityUid player) => IsSouth(player, _timing.CurTime);
+
     private bool IsSouth(EntityUid player, TimeSpan now)
     {
         if (_south.TryGetValue(player, out var cached) && cached.Until > now)

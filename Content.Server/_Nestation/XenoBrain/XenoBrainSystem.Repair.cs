@@ -192,6 +192,12 @@ public sealed partial class XenoBrainSystem
             return;
         }
 
+        if (now >= b.NextCreepAt)
+        {
+            b.NextCreepAt = now + TimeSpan.FromSeconds(1.5);
+            _hive.Creep(hive, plan, x.Pos);
+        }
+
         if (now >= b.NextFleeAt)
         {
             var hit = (now - b.LastHitTime).TotalSeconds < 2.0;

@@ -1,0 +1,48 @@
+# Nestation New City CC BY-NC 3.0
+- type: alertCategory
+  id: Pain
+
+- type: alert
+  id: PainNone
+  category: Pain
+  icons:
+  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+    state: none
+  name: alerts-pain-none-name
+  description: alerts-pain-none-desc
+
+- type: alert
+  id: PainWeak
+  category: Pain
+  icons:
+  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+    state: weak
+  name: alerts-pain-weak-name
+  description: alerts-pain-weak-desc
+
+- type: alert
+  id: PainMedium
+  category: Pain
+  icons:
+  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+    state: medium
+  name: alerts-pain-medium-name
+  description: alerts-pain-medium-desc
+
+- type: alert
+  id: PainStrong
+  category: Pain
+  icons:
+  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+    state: strong
+  name: alerts-pain-strong-name
+  description: alerts-pain-strong-desc
+
+- type: alert
+  id: PainExtreme
+  category: Pain
+  icons:
+  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+    state: extreme
+  name: alerts-pain-extreme-name
+  description: alerts-pain-extreme-desc

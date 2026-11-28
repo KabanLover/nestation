@@ -5,12 +5,15 @@ using Content.Shared._Nestation.Marines;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
+using Content.Shared.Interaction;
+using Content.Shared.Popups;
 using Content.Shared.Mobs.Systems;
 using Content.Server.Chat.Managers;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -29,6 +32,8 @@ public sealed partial class MarineMissionSystem : EntitySystem
     [Dependency] private MarineSupplySystem _supply = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private MarineReactionSystem _reaction = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -39,6 +44,7 @@ public sealed partial class MarineMissionSystem : EntitySystem
         SubscribeLocalEvent<MarineGateComponent, MapInitEvent>(OnGateInit);
         SubscribeLocalEvent<MarineMissionConsoleComponent, MarineMissionStartMessage>(OnStart);
         SubscribeLocalEvent<MarineMissionConsoleComponent, BoundUIOpenedEvent>(OnUiOpened);
+        SubscribeLocalEvent<MarineFlagpoleComponent, ActivateInWorldEvent>(OnFlagActivate);
     }
 
     private void OnZoneInit(Entity<MarineSpawnZoneComponent> ent, ref MapInitEvent args)
@@ -169,6 +175,15 @@ public sealed partial class MarineMissionSystem : EntitySystem
     {
         _ui.SetUiState(ent.Owner, MarineMissionUiKey.Key,
             new MarineMissionUiState(ent.Comp.Started, ent.Comp.Spawned, ent.Comp.Total));
+    }
+
+    private void OnFlagActivate(Entity<MarineFlagpoleComponent> flag, ref ActivateInWorldEvent args)
+    {
+        if (!HasComp<ActorComponent>(args.User) || !_reaction.IsSouthPlayer(args.User))
+            return;
+
+        if (TryBeginRaise(flag, args.User))
+            _popup.PopupEntity("Вы начинаете поднимать флаг", args.User, args.User);
     }
 
     public bool TryBeginRaise(Entity<MarineFlagpoleComponent> flag, EntityUid marine)

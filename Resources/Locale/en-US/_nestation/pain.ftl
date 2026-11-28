@@ -17,3 +17,13 @@ entity-effect-guidebook-pain-overdose-fentanyldepression = Depresses breathing.
 entity-effect-guidebook-pain-overdose-fentanylpressure = Dangerously lowers blood pressure at blood loss.
 entity-effect-guidebook-pain-cure-respiratoryantidote = Relieves respiratory depression.
 entity-effect-guidebook-pain-cure-heartrestart = Restarts a stopped heart.
+alerts-pain-none-name = [color=green]No pain[/color]
+alerts-pain-none-desc = You feel no pain.
+alerts-pain-weak-name = [color=yellow]Weak pain[/color]
+alerts-pain-weak-desc = You feel weak pain. Paracetamol helps.
+alerts-pain-medium-name = [color=orange]Medium pain[/color]
+alerts-pain-medium-desc = Pain slows you down and you groan. Tramadol helps.
+alerts-pain-strong-name = [color=red]Strong pain[/color]
+alerts-pain-strong-desc = Pain slows you greatly and makes you dizzy. Only fentanyl helps.
+alerts-pain-extreme-name = [color=gray]Extreme pain[/color]
+alerts-pain-extreme-desc = Pain shock, you lose consciousness. Only fentanyl helps.

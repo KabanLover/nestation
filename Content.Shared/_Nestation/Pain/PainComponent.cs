@@ -113,4 +113,7 @@ public sealed partial class PainComponent : Component
 
     [ViewVariables]
     public bool StaminaApplied;
+
+    [ViewVariables]
+    public int AlertState = -1;
 }

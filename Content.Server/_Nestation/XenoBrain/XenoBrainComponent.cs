@@ -44,6 +44,8 @@ public sealed partial class XenoBrainComponent : Component
     [DataField] public float PackRadius = 22f;
 
     [DataField] public float SightRange = 24f;
+    [DataField] public bool HuntNpcs = true;
+    [DataField] public float NpcSightRange = 18f;
 
     [DataField] public float AmbushTriggerRange = 6f;
 
@@ -212,6 +214,8 @@ public sealed partial class XenoBrainComponent : Component
     public TimeSpan LastSkirmishAt;
 
     public float SpeedMult = 1f;
+    public float AuraSpeed = 1f;
+    public TimeSpan NextCreepAt;
     public int FlankSide = 1;
     public bool DeathRecorded;
 

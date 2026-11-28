@@ -276,6 +276,14 @@ public sealed partial class XenoHiveSystem : EntitySystem
                 clutch.NextAudit = now + TimeSpan.FromSeconds(20);
                 Audit(clutch, now);
             }
+
+            if (now >= clutch.NextTrees)
+            {
+                clutch.NextTrees = now + TimeSpan.FromSeconds(10);
+                PlanTrees(clutch);
+            }
+
+            TickTrees(clutch, now);
         }
 
         var eggs = EntityQueryEnumerator<XenoEggComponent, TransformComponent>();
@@ -1084,7 +1092,11 @@ public sealed partial class XenoHiveSystem : EntitySystem
             if (plan.Claims.TryGetValue(entry.Offset, out var claim) && claim.Builder != builder && now < claim.Expire)
                 continue;
 
-            switch (Inspect(plan, hive.Comp, entry))
+            var state = Inspect(plan, hive.Comp, entry);
+            if (state != XenoTileState.Busy)
+                entry.BusySince = TimeSpan.Zero;
+
+            switch (state)
             {
                 case XenoTileState.Built:
                     entry.State = XenoEntryState.Built;
@@ -1096,6 +1108,16 @@ public sealed partial class XenoHiveSystem : EntitySystem
                     Skip(plan, entry, now, 120f);
                     continue;
                 case XenoTileState.Busy:
+                    if (entry.BusySince == TimeSpan.Zero)
+                    {
+                        entry.BusySince = now;
+                    }
+                    else if ((now - entry.BusySince).TotalSeconds > 30.0)
+                    {
+                        entry.BusySince = TimeSpan.Zero;
+                        Skip(plan, entry, now, 60f);
+                    }
+
                     continue;
             }
 
@@ -1109,6 +1131,9 @@ public sealed partial class XenoHiveSystem : EntitySystem
                 best = entry;
             }
         }
+
+        if (best == null && !woundsOnly)
+            best = PickTree(plan, hive.Comp, field, builder, now);
 
         if (best != null)
             plan.Claims[best.Offset] = (builder, now + TimeSpan.FromSeconds(40));
@@ -1475,6 +1500,9 @@ public sealed partial class XenoHiveSystem : EntitySystem
 
     public XenoPlaceResult Place(Entity<XenoClutchComponent> hive, XenoMazePlan plan, XenoPlanEntry entry, TimeSpan now)
     {
+        if (entry.Spawn is { } treeProto)
+            return PlaceTree(plan, hive.Comp, entry, treeProto, now);
+
         switch (Inspect(plan, hive.Comp, entry))
         {
             case XenoTileState.Busy:
@@ -1628,6 +1656,12 @@ public sealed partial class XenoHiveSystem : EntitySystem
         if (PickFrom(plan, plan.Damaged, from, builder, now, false, out entry))
         {
             kind = XenoRepairKind.Mend;
+            return true;
+        }
+
+        if (PickEntry(hive, plan, from, builder, now) is { } fresh)
+        {
+            entry = fresh;
             return true;
         }
 

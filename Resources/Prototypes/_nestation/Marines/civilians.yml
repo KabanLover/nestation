@@ -51,6 +51,7 @@
     mode: CardinalFlags
     key: marine-sandbags
     base: sandbag
+  - type: Climbable
   - type: Physics
     bodyType: Static
   - type: Fixtures

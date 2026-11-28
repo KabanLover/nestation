@@ -2,6 +2,7 @@
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Shared._Nestation.Pain;
+using Content.Shared.Alert;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Systems;
@@ -39,6 +40,7 @@ public sealed partial class PainSystem : SharedPainSystem
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
 
     private readonly record struct Profile(float Gain, float Cap, float Decay, float Floor);
 
@@ -359,6 +361,33 @@ public sealed partial class PainSystem : SharedPainSystem
         UpdateForcedSleep(uid, comp);
         UpdateSpeed(uid, comp);
         UpdateStamina(uid, comp);
+        UpdateAlert(uid, comp);
+    }
+
+    private static readonly ProtoId<AlertPrototype>[] PainAlerts =
+    {
+        "PainNone",
+        "PainWeak",
+        "PainMedium",
+        "PainStrong",
+        "PainExtreme"
+    };
+
+    private static readonly ProtoId<AlertCategoryPrototype> PainCategory = "Pain";
+
+    private void UpdateAlert(EntityUid uid, PainComponent comp)
+    {
+        var want = _mobState.IsAlive(uid) ? (int) comp.Level : PainAlerts.Length;
+
+        if (want == comp.AlertState)
+            return;
+
+        comp.AlertState = want;
+
+        if (want >= PainAlerts.Length)
+            _alerts.ClearAlertCategory(uid, PainCategory);
+        else
+            _alerts.ShowAlert(uid, PainAlerts[want]);
     }
 
     private void TickChannels(EntityUid uid, PainComponent comp, float dt)
@@ -1028,6 +1057,7 @@ public sealed partial class PainSystem : SharedPainSystem
         UpdateForcedSleep(uid, comp);
         UpdateSpeed(uid, comp);
         UpdateStamina(uid, comp);
+        UpdateAlert(uid, comp);
         Dirty(uid, comp);
     }
 }

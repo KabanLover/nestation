@@ -18,6 +18,12 @@ public sealed partial class XenoBrainSystem
         var b = x.Brain;
         var now = c.Now;
 
+        if (now >= b.NextCreepAt)
+        {
+            b.NextCreepAt = now + TimeSpan.FromSeconds(1.5);
+            _hive.Creep(hive, plan, x.Pos);
+        }
+
         if (now >= b.RepairUntil && TryProvoke(x, now))
             return;
 
@@ -183,6 +189,17 @@ public sealed partial class XenoBrainSystem
                             hive.Comp.NextFix = TimeSpan.Zero;
                             _hive.ParkUnreachable(plan, x.Pos, now);
                             b.BuildIdlePicks = 0;
+
+                            if (_hive.HasMendWork(hive, plan, now))
+                            {
+                                StartRepair(x, now, false, x.Pos, false);
+                                return;
+                            }
+                        }
+                        else if (b.BuildIdlePicks >= 6 && _hive.TryExpand(hive, plan))
+                        {
+                            b.BuildIdlePicks = 0;
+                            delay = 0.2;
                         }
                     }
                     else if (_hive.HasMendWork(hive, plan, now))

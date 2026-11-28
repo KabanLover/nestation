@@ -45,6 +45,7 @@ public sealed partial class XenoBrainSystem : EntitySystem
         float NearestDist, bool Closing);
 
     private readonly List<PlayerInfo> _players = new();
+    private readonly List<PlayerInfo> _npcs = new();
     private readonly List<XenoInfo> _xenos = new();
     private readonly List<XenoInfo> _pack = new();
     private readonly List<EntityUid> _newXenos = new();
@@ -130,7 +131,8 @@ public sealed partial class XenoBrainSystem : EntitySystem
 
     private void OnRefreshSpeed(Entity<XenoBrainComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        args.ModifySpeed(ent.Comp.SpeedMult, ent.Comp.SpeedMult);
+        var speed = ent.Comp.SpeedMult * ent.Comp.AuraSpeed;
+        args.ModifySpeed(speed, speed);
     }
 
     public float GetThreat(EntityUid player) => _threat.TryGetValue(player, out var v) ? v : 0f;
@@ -380,6 +382,7 @@ public sealed partial class XenoBrainSystem : EntitySystem
         DecayMemory(now);
         RollDuels(now);
         UpdateSquads(now);
+        UpdateAura(now);
 
         foreach (var x in _xenos)
         {
@@ -429,6 +432,7 @@ public sealed partial class XenoBrainSystem : EntitySystem
     private void Snapshot(TimeSpan now)
     {
         _players.Clear();
+        _npcs.Clear();
         _xenos.Clear();
 
         var pq = EntityQueryEnumerator<ActorComponent, MobStateComponent, TransformComponent>();
@@ -444,6 +448,23 @@ public sealed partial class XenoBrainSystem : EntitySystem
         {
             var p = _players[i];
             _players[i] = p with { Crowd = CountOthers(p.Uid, p.Map, p.Pos, 9f), Hp = HpFrac(p.Uid) };
+        }
+
+        var nq = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
+        while (nq.MoveNext(out var uid, out var ms, out var xf))
+        {
+            if (xf.MapID == MapId.Nullspace
+                || !_mobState.IsAlive(uid, ms)
+                || HasComp<ActorComponent>(uid)
+                || HasComp<XenoBrainComponent>(uid)
+                || HasComp<XenoCasteComponent>(uid)
+                || HasComp<XenoHiveMemberComponent>(uid)
+                || _container.IsEntityInContainer(uid))
+            {
+                continue;
+            }
+
+            _npcs.Add(new PlayerInfo(uid, xf.MapID, _transform.GetWorldPosition(xf)));
         }
 
         var xq = EntityQueryEnumerator<XenoBrainComponent, TransformComponent>();
@@ -628,6 +649,11 @@ public sealed partial class XenoBrainSystem : EntitySystem
             target = rt;
             targetPos = rpos;
         }
+        else if (b.HuntNpcs && TryNearestNpc(x, now, out var npcTarget))
+        {
+            target = npcTarget.Uid;
+            targetPos = npcTarget.Pos;
+        }
         else if (nearest is { } f)
         {
             target = f.Uid;
@@ -643,11 +669,11 @@ public sealed partial class XenoBrainSystem : EntitySystem
 
         if (b.ForcedTarget is { } forced)
         {
-            if (now < b.ForcedUntil && TryGetPlayer(forced, x.Map, out var forcedInfo))
+            if (now < b.ForcedUntil && TryGetAnyTarget(forced, x.Map, out var forcedInfo, out var forcedIsPlayer))
             {
                 target = forcedInfo.Uid;
                 targetPos = forcedInfo.Pos;
-                targetIsPlayer = true;
+                targetIsPlayer = forcedIsPlayer;
             }
             else
             {
@@ -1697,6 +1723,31 @@ public sealed partial class XenoBrainSystem : EntitySystem
             or XenoMode.Weave or XenoMode.Lure or XenoMode.Unstick;
     }
 
+    private TimeSpan _nextAura;
+
+    private void UpdateAura(TimeSpan now)
+    {
+        if (now < _nextAura)
+            return;
+
+        _nextAura = now + TimeSpan.FromSeconds(1);
+
+        foreach (var x in _xenos)
+        {
+            var b = x.Brain;
+            _hive.GetAura(x.Map, x.Pos, out var speed, out var regen);
+
+            if (MathF.Abs(speed - b.AuraSpeed) > 0.01f)
+            {
+                b.AuraSpeed = speed;
+                _speed.RefreshMovementSpeedModifiers(x.Uid);
+            }
+
+            if (regen > 0f)
+                HealTick(x.Uid, b.HealPerSecond * regen);
+        }
+    }
+
     private void UpdateSpeed(XenoInfo x, TimeSpan now)
     {
         var b = x.Brain;
@@ -1726,6 +1777,50 @@ public sealed partial class XenoBrainSystem : EntitySystem
             req = Math.Max(req, 2);
 
         return Math.Min(req, Math.Max(1, mapXenos));
+    }
+
+    private bool TryGetAnyTarget(EntityUid uid, MapId map, out PlayerInfo info, out bool isPlayer)
+    {
+        isPlayer = true;
+        if (TryGetPlayer(uid, map, out info))
+            return true;
+
+        isPlayer = false;
+        foreach (var n in _npcs)
+        {
+            if (n.Uid == uid && n.Map == map)
+            {
+                info = n;
+                return true;
+            }
+        }
+
+        info = default;
+        return false;
+    }
+
+    private bool TryNearestNpc(XenoInfo x, TimeSpan now, out PlayerInfo found)
+    {
+        found = default;
+        var b = x.Brain;
+        var best = b.NpcSightRange;
+        var ok = false;
+
+        foreach (var n in _npcs)
+        {
+            if (n.Map != x.Map)
+                continue;
+
+            var d = (n.Pos - x.Pos).Length();
+            if (d >= best || IsGivenUp(x, b, now, n.Uid, n.Pos, d))
+                continue;
+
+            best = d;
+            found = n;
+            ok = true;
+        }
+
+        return ok;
     }
 
     private bool TryGetPlayer(EntityUid uid, MapId map, out PlayerInfo info)

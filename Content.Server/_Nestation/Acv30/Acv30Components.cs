@@ -11,6 +11,16 @@ public enum Acv30ZoneKind : byte
     Route,
     Fire,
     Detonation,
+    TurretTarget,
+}
+
+public enum Acv30TurretPhase : byte
+{
+    Idle,
+    Waiting,
+    Aiming,
+    Returning,
+    Done,
 }
 
 [RegisterComponent]
@@ -32,10 +42,16 @@ public sealed partial class Acv30ZoneComponent : Component
     public bool AutoSpawn = true;
 
     [DataField]
+    public string MissionId = string.Empty;
+
+    [DataField]
     public float SpawnDelay;
 
     [DataField]
     public EntProtoId Vehicle = "Acv30Vehicle";
+
+    [ViewVariables]
+    public bool MissionTriggered;
 
     [ViewVariables]
     public TimeSpan? NextSpawn;
@@ -96,7 +112,49 @@ public sealed partial class Acv30VehicleComponent : Component
     public float ProjectileSpeed = 25f;
 
     [DataField]
-    public float MuzzleOffset = 2.1f;
+    public EntProtoId Turret = "Acv30Turret";
+
+    [DataField]
+    public float TurretOffset = 0.35f;
+
+    [DataField]
+    public float TurretTurnRate = 0.9f;
+
+    [DataField]
+    public float TurretDelay = 3f;
+
+    [DataField]
+    public float TurretTolerance = 0.03f;
+
+    [DataField]
+    public float TurretReturnDelay = 1.5f;
+
+    [DataField]
+    public EntProtoId TurretProjectile = "BulletRocket";
+
+    [DataField]
+    public float TurretProjectileSpeed = 25f;
+
+    [DataField]
+    public float TurretMuzzle = 1.85f;
+
+    [DataField]
+    public float MgMuzzle = 1.5f;
+
+    [DataField]
+    public float MgSide = 0.25f;
+
+    [DataField]
+    public float RecoilDistance = 0.14f;
+
+    [DataField]
+    public EntProtoId TurretFlash = "Acv30MuzzleFlash";
+
+    [DataField]
+    public EntProtoId TurretSmoke = "Acv30MuzzleSmoke";
+
+    [DataField]
+    public SoundSpecifier? TurretSound;
 
     [DataField]
     public float SpreadDegrees = 1.5f;
@@ -130,6 +188,24 @@ public sealed partial class Acv30VehicleComponent : Component
 
     [ViewVariables]
     public int Waypoint;
+
+    [ViewVariables]
+    public Acv30TurretPhase TurretPhase;
+
+    [ViewVariables]
+    public EntityUid? TurretUid;
+
+    [ViewVariables]
+    public float TurretLocal;
+
+    [ViewVariables]
+    public Vector2? TurretTarget;
+
+    [ViewVariables]
+    public TimeSpan TurretTimer;
+
+    [ViewVariables]
+    public TimeSpan RecoilStart;
 
     [ViewVariables]
     public TimeSpan NextShot;
@@ -177,9 +253,6 @@ public sealed partial class Acv30WreckComponent : Component
 
     [DataField]
     public List<Acv30EffectSlot> Effects = new();
-
-    [DataField]
-    public EntProtoId? FireAmbience = "Acv30FireAmbience";
 
     [DataField]
     public SoundSpecifier? ScreamSound;

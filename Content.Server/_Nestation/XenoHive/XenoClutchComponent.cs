@@ -103,6 +103,33 @@ public sealed partial class XenoClutchComponent : Component
     [DataField]
     public TimeSpan MendInterval = TimeSpan.FromSeconds(1.5);
 
+    [DataField]
+    public bool CreepEnabled = true;
+
+    [DataField]
+    public string FloorTile = "FloorExoViscera";
+
+    [DataField]
+    public bool TreesEnabled = true;
+
+    [DataField]
+    public float TreeChance = 0.5f;
+
+    [DataField]
+    public int TreeMinRoom = 9;
+
+    [DataField]
+    public int TreeMaxRoom = 260;
+
+    [DataField]
+    public EntProtoId TreeRegenProto = "XenoTreeRegen";
+
+    [DataField]
+    public EntProtoId TreeSpeedProto = "XenoTreeSpeed";
+
+    [DataField]
+    public TimeSpan TreeRegrow = TimeSpan.FromSeconds(180);
+
     [ViewVariables]
     public bool Started;
 
@@ -135,4 +162,5 @@ public sealed partial class XenoClutchComponent : Component
     public TimeSpan NextFix;
     public TimeSpan NextAudit;
     public TimeSpan NextSchemaAt;
+    public TimeSpan NextTrees;
 }

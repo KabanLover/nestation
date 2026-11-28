@@ -1,0 +1,67 @@
+# Nestation new city CC BY-NC 3.0
+- type: entity
+  parent: BaseStructure
+  id: XenoTreeBase
+  abstract: true
+  name: биодерево улья
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Sprite
+    sprite: _nestation/Structures/Xeno/pheromone_tree.rsi
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 140
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: XenoHiveStructure
+
+- type: entity
+  id: XenoTreeRegen
+  parent: XenoTreeBase
+  name: биодерево регенерации
+  description: Живое дерево улья. Феромоны ускоряют заживление ксеносов в этой комнате.
+  components:
+  - type: Sprite
+    state: regen
+  - type: PointLight
+    color: "#6dffa0"
+    radius: 2.6
+    energy: 0.9
+    softness: 1
+  - type: XenoPheromone
+    kind: Regen
+    multiplier: 1.35
+
+- type: entity
+  id: XenoTreeSpeed
+  parent: XenoTreeBase
+  name: биодерево скорости
+  description: Живое дерево улья. Феромоны ускоряют ксеносов в этой комнате.
+  components:
+  - type: Sprite
+    state: speed
+  - type: PointLight
+    color: "#c08cff"
+    radius: 2.6
+    energy: 0.9
+    softness: 1
+  - type: XenoPheromone
+    kind: Speed
+    multiplier: 1.35

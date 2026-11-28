@@ -1,5 +1,6 @@
 // Nestation new city CC BY-NC 3.0
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._Nestation.XenoHive;
@@ -32,6 +33,10 @@ public sealed class XenoPlanEntry
     public bool Wound;
     public int Fails;
     public int Schema;
+
+    public EntProtoId? Spawn;
+    public EntityUid? Spawned;
+    public TimeSpan BusySince;
 }
 
 public sealed class XenoMazePlan
@@ -74,6 +79,12 @@ public sealed class XenoMazePlan
     public readonly float[] Pressure = new float[8];
     public int SchemaEpoch;
     public XenoSituation? Situation;
+    public int[,]? Rooms;
+    public int RoomsVersion = -1;
+    public readonly Dictionary<int, List<Vector2i>> RoomTiles = new();
+    public readonly HashSet<int> RoomOuter = new();
+    public readonly List<XenoPlanEntry> Trees = new();
+    public readonly HashSet<Vector2i> TreeRolled = new();
 
     private readonly List<DeferredTile> _deferred = new();
 

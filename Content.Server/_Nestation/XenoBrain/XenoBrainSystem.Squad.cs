@@ -123,6 +123,33 @@ public sealed partial class XenoBrainSystem
         return ok;
     }
 
+    private bool TryFindVisibleNpc(XenoInfo x, float range, out PlayerInfo found)
+    {
+        found = default;
+        var best = float.MaxValue;
+        var ok = false;
+
+        foreach (var n in _npcs)
+        {
+            if (n.Map != x.Map)
+                continue;
+
+            var delta = n.Pos - x.Pos;
+            var d = delta.Length();
+            if (d > range || d >= best)
+                continue;
+
+            if (d > 0.5f && RayHit(x.Map, x.Pos, delta / d, d, OpaqueMask, x.Uid, out _, out _, out _))
+                continue;
+
+            best = d;
+            found = n;
+            ok = true;
+        }
+
+        return ok;
+    }
+
     private bool TryNearestPlayer(MapId map, Vector2 pos, float range, out PlayerInfo found)
     {
         found = default;
@@ -357,7 +384,8 @@ public sealed partial class XenoBrainSystem
 
         SetMode(x, XenoMode.Guard, now);
 
-        if (TryFindVisiblePlayer(x, b.AmbushTriggerRange, out var near))
+        if (TryFindVisiblePlayer(x, b.AmbushTriggerRange, out var near)
+            || (b.HuntNpcs && TryFindVisibleNpc(x, b.AmbushTriggerRange, out near)))
         {
             b.ForcedTarget = near.Uid;
             b.ForcedUntil = now + TimeSpan.FromSeconds(8);

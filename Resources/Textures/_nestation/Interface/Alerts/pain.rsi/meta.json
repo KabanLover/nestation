@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "license": "CC-BY-NC-3.0",
+    "copyright": "Nestation New City",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "none"
+        },
+        {
+            "name": "weak"
+        },
+        {
+            "name": "medium"
+        },
+        {
+            "name": "strong"
+        },
+        {
+            "name": "extreme"
+        }
+    ]
+}
