@@ -8,11 +8,11 @@ using Robust.Shared.GameStates;
 
 namespace Content.Client._Nestation.ArmorPatch;
 
-public sealed class ArmorPatchVisualsSystem : EntitySystem
+public sealed partial class ArmorPatchVisualsSystem : EntitySystem
 {
     private const string LayerKey = "nestation-armor-patch";
 
-    [Dependency] private readonly SharedItemSystem _item = default!;
+    [Dependency] private SharedItemSystem _item = default!;
 
     public override void Initialize()
     {
