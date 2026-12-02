@@ -1,0 +1,10 @@
+- type: entity
+  parent: ClothingHeadHelmetBase
+  id: ClothingHeadHelmetKoreanMedic
+  name: корейский медицинский шлем
+  description: Камуфляжный шлем южнокорейской армии с тёмно-зелёным крестом медика.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Helmets/korean_medic.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Helmets/korean_medic.rsi

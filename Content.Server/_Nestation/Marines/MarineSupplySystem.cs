@@ -216,8 +216,29 @@ public sealed partial class MarineSupplySystem : EntitySystem
 
         foreach (var (item, _) in _lookup.GetEntitiesInRange<ItemComponent>(center, 1.9f, LookupFlags.Dynamic | LookupFlags.Uncontained))
         {
+            if (GetSellPrice(item) is { } price)
+                AddCredits(lift.Comp.MissionId, price);
+
             QueueDel(item);
         }
+    }
+
+    private int? GetSellPrice(EntityUid item)
+    {
+        var protoId = MetaData(item).EntityPrototype?.ID;
+        if (protoId == null)
+            return null;
+
+        foreach (var entry in _prototypes.EnumeratePrototypes<MarineSupplyPrototype>())
+        {
+            if (entry.Category != "weapons" || entry.Entities.Count != 1)
+                continue;
+
+            if (entry.Entities[0].ToString() == protoId)
+                return entry.Price / 2;
+        }
+
+        return null;
     }
 
     private void FinishRaising(Entity<MarineSupplyLiftComponent> lift)

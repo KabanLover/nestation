@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared._NeStation.Marine;
+using Content.Server._Nestation.Marines;
 using Content.Shared.Access.Systems;
 using Content.Shared.Actions;
 using Content.Shared.Doors.Components;
@@ -313,12 +314,26 @@ public sealed partial class MarineMapSystem : EntitySystem
             list.Add(new MarineBlip(GetNetEntity(uid), local));
         }
 
+        var flagsByGrid = new Dictionary<EntityUid, List<Vector2>>();
+        foreach (var grid in byGrid.Keys)
+            flagsByGrid[grid] = new List<Vector2>();
+
+        var flagQuery = EntityQueryEnumerator<MarineFlagpoleComponent, TransformComponent>();
+        while (flagQuery.MoveNext(out _, out _, out var flagXform))
+        {
+            if (flagXform.GridUid is not { } flagGrid || !flagsByGrid.TryGetValue(flagGrid, out var flags))
+                continue;
+
+            var inv = _transform.GetInvWorldMatrix(flagGrid);
+            flags.Add(Vector2.Transform(_transform.GetWorldPosition(flagXform), inv));
+        }
+
         foreach (var (session, grid) in _subs)
         {
             if (session.AttachedEntity is not { } user)
                 continue;
 
-            RaiseNetworkEvent(new MarineMapUpdateEvent(byGrid[grid], CanDraw(user)), session);
+            RaiseNetworkEvent(new MarineMapUpdateEvent(byGrid[grid], flagsByGrid[grid], CanDraw(user)), session);
         }
     }
 

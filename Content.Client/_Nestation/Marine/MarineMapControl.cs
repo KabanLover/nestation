@@ -18,6 +18,7 @@ public sealed class MarineMapControl : Control
 {
     private static readonly Color Background = Color.FromHex("#2a2e37");
     private static readonly Color BlipColor = Color.FromHex("#2f7bff");
+    private static readonly Color FlagColor = Color.FromHex("#a64dff");
 
     private static readonly Color SpaceColor = Color.FromHex("#4a505c");
     private static readonly Color FloorColor = Color.FromHex("#6f7785");
@@ -27,6 +28,7 @@ public sealed class MarineMapControl : Control
     private readonly List<(int X, int Y, int Len, byte Type)> _runs = new();
     private List<MarineMapStroke> _strokes = new();
     private List<MarineBlip> _blips = new();
+    private List<Vector2> _flags = new();
     private NetEntity _self;
 
     private MarineMapStroke? _current;
@@ -90,6 +92,8 @@ public sealed class MarineMapControl : Control
         _self = self;
     }
 
+    public void SetFlags(List<Vector2> flags) => _flags = flags;
+
     public void AddRemoteStroke(MarineMapStroke stroke)
     {
         _strokes.Add(stroke);
@@ -152,6 +156,10 @@ public sealed class MarineMapControl : Control
 
         if (_current != null)
             DrawStroke(handle, _current);
+
+        var flagRadius = MathF.Max(2.5f, _scale * 0.6f);
+        foreach (var flag in _flags)
+            handle.DrawCircle(TileToScreen(flag), flagRadius, FlagColor);
 
         var blipRadius = MathF.Max(3f, _scale * 0.9f);
         foreach (var blip in _blips)

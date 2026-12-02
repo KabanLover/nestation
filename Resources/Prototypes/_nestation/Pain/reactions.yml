@@ -1,6 +1,7 @@
 # Nestation New City CC BY-NC 3.0
 - type: reaction
   id: Paracetamol
+  priority: 5
   reactants:
     Hydrogen:
       amount: 1
@@ -18,13 +19,14 @@
       amount: 1
     Ethanol:
       amount: 1
-    Oxygen:
+    Nitrogen:
       amount: 1
   products:
     Tramadol: 3
 
 - type: reaction
   id: Fentanyl
+  priority: 5
   minTemp: 370
   reactants:
     SpaceDrugs:

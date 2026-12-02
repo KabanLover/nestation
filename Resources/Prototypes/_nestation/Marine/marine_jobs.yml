@@ -162,15 +162,12 @@
 - type: startingGear
   id: MarineOfficerGear
   equipment:
-    jumpsuit: ClothingUniformJumpsuitMercenary
+    jumpsuit: ClothingUniformJumpsuitMercenaryOfic
     shoes: ClothingShoesBootsMercFilled
     gloves: ClothingHandsGlovesMercFingerless
-    head: ClothingHeadHelmetMerc
-    outerClothing: ClothingOuterVestWebMerc
-    back: ClothingBackpackMerc
+    head: ClothingHeadHatBeretMerc
     belt: ClothingBeltMercWebbing
     eyes: ClothingEyesGlassesMercenary
-    mask: ClothingMaskBandMerc
     ears: ClothingHeadsetMarine
     id: MarineOfficerIDCard
 

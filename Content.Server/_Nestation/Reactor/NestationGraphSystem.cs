@@ -138,6 +138,31 @@ public sealed partial class NestationGraphSystem : EntitySystem
         return group;
     }
 
+    public string DescribePorts(EntityUid device, NestationPortRole role)
+    {
+        if (!_ports.TryGetComponent(device, out var ports) ||
+            !_xforms.TryGetComponent(device, out var xform) ||
+            !TryGetTile(xform, out _, out var tile))
+        {
+            return "устройство не закреплено на сетке";
+        }
+
+        var parts = new List<string>();
+
+        foreach (var port in ports.Ports)
+        {
+            if (port.Role != role)
+                continue;
+
+            var from = tile + RotateOffset(port.Offset, xform);
+            var side = WorldSide(port.Side, xform);
+            var next = from + side.ToIntVec();
+            parts.Add($"порт {role} ({port.Medium}) в клетке {from}, направлен {side}; соседний объект должен стоять в клетке {next}");
+        }
+
+        return parts.Count == 0 ? "порт не найден" : string.Join("; ", parts);
+    }
+
     private void RefreshOccupancy()
     {
         var tick = _timing.CurTick.Value;

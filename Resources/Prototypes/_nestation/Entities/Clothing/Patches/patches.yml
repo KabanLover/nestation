@@ -1,0 +1,68 @@
+# Nestation New City CC BY-NC 3.0
+- type: entity
+  parent: BaseItem
+  id: NestationPatchBase
+  abstract: true
+  components:
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: NestationPatchBase
+  id: NestationPatchUS
+  name: шеврон США
+  description: Приглушённый тканевый шеврон с флагом США. Липучкой крепится на грудь любого бронежилета.
+  components:
+  - type: Sprite
+    sprite: _nestation/Clothing/OuterClothing/Patches/patch_us.rsi
+    state: icon
+  - type: ArmorPatch
+    rsi: /Textures/_nestation/Clothing/OuterClothing/Patches/patch_us.rsi
+
+- type: entity
+  parent: NestationPatchBase
+  id: NestationPatchKR
+  name: шеврон Южной Кореи
+  description: Приглушённый тканевый шеврон с флагом Южной Кореи. Липучкой крепится на грудь любого бронежилета.
+  components:
+  - type: Sprite
+    sprite: _nestation/Clothing/OuterClothing/Patches/patch_kr.rsi
+    state: icon
+  - type: ArmorPatch
+    rsi: /Textures/_nestation/Clothing/OuterClothing/Patches/patch_kr.rsi
+
+- type: entity
+  parent: NestationPatchBase
+  id: NestationPatchIL
+  name: шеврон Израиля
+  description: Приглушённый тканевый шеврон с флагом Израиля. Липучкой крепится на грудь любого бронежилета.
+  components:
+  - type: Sprite
+    sprite: _nestation/Clothing/OuterClothing/Patches/patch_il.rsi
+    state: icon
+  - type: ArmorPatch
+    rsi: /Textures/_nestation/Clothing/OuterClothing/Patches/patch_il.rsi
+
+- type: entity
+  parent: NestationPatchBase
+  id: NestationPatchUN
+  name: шеврон ООН
+  description: Приглушённый тканевый шеврон с флагом ООН. Липучкой крепится на грудь любого бронежилета.
+  components:
+  - type: Sprite
+    sprite: _nestation/Clothing/OuterClothing/Patches/patch_un.rsi
+    state: icon
+  - type: ArmorPatch
+    rsi: /Textures/_nestation/Clothing/OuterClothing/Patches/patch_un.rsi
+
+- type: entity
+  parent: NestationPatchBase
+  id: NestationPatchNATO
+  name: шеврон НАТО
+  description: Приглушённый тканевый шеврон с флагом НАТО. Липучкой крепится на грудь любого бронежилета.
+  components:
+  - type: Sprite
+    sprite: _nestation/Clothing/OuterClothing/Patches/patch_nato.rsi
+    state: icon
+  - type: ArmorPatch
+    rsi: /Textures/_nestation/Clothing/OuterClothing/Patches/patch_nato.rsi

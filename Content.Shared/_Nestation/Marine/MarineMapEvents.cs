@@ -119,11 +119,13 @@ public sealed class MarineMapLayoutEvent : EntityEventArgs
 public sealed class MarineMapUpdateEvent : EntityEventArgs
 {
     public List<MarineBlip> Blips;
+    public List<Vector2> Flags;
     public bool CanDraw;
 
-    public MarineMapUpdateEvent(List<MarineBlip> blips, bool canDraw)
+    public MarineMapUpdateEvent(List<MarineBlip> blips, List<Vector2> flags, bool canDraw)
     {
         Blips = blips;
+        Flags = flags;
         CanDraw = canDraw;
     }
 }

@@ -72,6 +72,14 @@
     {
       "name": "wreck-glow",
       "directions": 8
+    },
+    {
+      "name": "wreck-turret",
+      "directions": 8
+    },
+    {
+      "name": "wreck-turret-glow",
+      "directions": 8
     }
   ]
 }

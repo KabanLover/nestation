@@ -105,6 +105,60 @@
       offset: 0.3,-1.1
 
 - type: entity
+  id: Acv30CombatVehicle
+  parent: Acv30Vehicle
+  name: ACV-30 (gunner)
+  description: Плавающая бронированная машина огневой поддержки с пулемётчиком в башенном люке. Останавливается и ведёт огонь по всем врагам в зоне видимости.
+  components:
+  - type: Acv30Vehicle
+    group: road
+    combat: true
+    team: south
+    combatRange: 20
+    cannonInterval: 10
+    gunner: Acv30Gunner
+    wreck: Acv30CombatWreck
+
+- type: entity
+  id: Acv30CombatWreck
+  parent: Acv30Wreck
+  name: горящий остов ACV-30
+  description: Выгоревший корпус бронемашины с оплавленной башней и сломанным пулемётом.
+  components:
+  - type: Sprite
+    sprite: Vehicles/acv30.rsi
+    noRot: false
+    drawdepth: LargeObjects
+    layers:
+    - state: wreck-turret
+    - state: wreck-turret-glow
+      shader: unshaded
+  - type: Acv30Wreck
+    effects:
+    - proto: Acv30Smoke
+      offset: 0.34,-0.09
+    - proto: Acv30Smoke
+      offset: 0,-1.15
+    - proto: Acv30Smoke
+      offset: -0.7,-0.5
+    - proto: Acv30Embers
+      offset: 0.34,-0.09
+    - proto: Acv30Embers
+      offset: 0,-1.1
+
+- type: entity
+  id: Acv30Gunner
+  parent: Acv30EffectBase
+  name: пулемётчик ACV-30
+  components:
+  - type: Sprite
+    sprite: Vehicles/acv30_gunner.rsi
+    noRot: false
+    drawdepth: Overdoors
+    layers:
+    - state: gunner
+
+- type: entity
   id: Acv30EffectBase
   abstract: true
   categories: [ HideSpawnMenu ]

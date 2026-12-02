@@ -157,6 +157,45 @@ public sealed partial class Acv30VehicleComponent : Component
     public SoundSpecifier? TurretSound;
 
     [DataField]
+    public bool Combat;
+
+    [DataField]
+    public string Team = "south";
+
+    [DataField]
+    public float CombatRange = 20f;
+
+    [DataField]
+    public float CombatScanInterval = 0.4f;
+
+    [DataField]
+    public float CannonInterval = 10f;
+
+    [DataField]
+    public float CannonFirstDelay = 3f;
+
+    [DataField]
+    public float CombatAimTolerance = 0.12f;
+
+    [DataField]
+    public float HullMgMuzzle = 1.6f;
+
+    [DataField]
+    public EntProtoId? Gunner;
+
+    [DataField]
+    public Vector2 GunnerOffset = new(0.34f, -0.09f);
+
+    [DataField]
+    public float GunnerTurnRate = 2.4f;
+
+    [DataField]
+    public float GunnerMuzzle = 1.75f;
+
+    [DataField]
+    public float GunnerAimTolerance = 0.08f;
+
+    [DataField]
     public float SpreadDegrees = 1.5f;
 
     [DataField]
@@ -206,6 +245,30 @@ public sealed partial class Acv30VehicleComponent : Component
 
     [ViewVariables]
     public TimeSpan RecoilStart;
+
+    [ViewVariables]
+    public TimeSpan NextScan;
+
+    [ViewVariables]
+    public TimeSpan NextCannon;
+
+    [ViewVariables]
+    public bool Engaged;
+
+    [ViewVariables]
+    public EntityUid? CombatTarget;
+
+    [ViewVariables]
+    public EntityUid? TurretTargetUid;
+
+    [ViewVariables]
+    public List<EntityUid> Visible = new();
+
+    [ViewVariables]
+    public EntityUid? GunnerUid;
+
+    [ViewVariables]
+    public float GunnerAim;
 
     [ViewVariables]
     public TimeSpan NextShot;

@@ -71,6 +71,17 @@
     sprite: Clothing/Uniforms/Jumpsuits/Special/mercenary.rsi
 
 - type: entity
+  parent: [ ClothingUniformBase ]
+  id: ClothingUniformJumpsuitMercenaryOfic
+  name: офицерская униформа
+  description: Офицерская южнокорейская униформа
+  components:
+  - type: Sprite
+    sprite: _nestation/Clothing/Uniforms/oficceruniform.rsi
+  - type: Clothing
+    sprite: _nestation/Clothing/Uniforms/oficceruniform.rsi
+
+- type: entity
   parent: UnsensoredClothingUniformBase
   id: ClothingUniformJumpsuitNinja
   name: ninja jumpsuit

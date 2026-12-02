@@ -114,6 +114,15 @@
   - MagazineRifle
 
 - type: marineSupply
+  id: MarineSupplyAmmoL6Saw
+  name: Короба к L6 SAW (x2)
+  category: ammo
+  price: 200
+  entities:
+  - MagazineLightRifleBox
+  - MagazineLightRifleBox
+
+- type: marineSupply
   id: MarineSupplyAmmoShotgun
   name: Магазины к Bulldog (x2)
   category: ammo
@@ -259,9 +268,9 @@
   id: MarineSupplyMedkitCombat
   name: Боевая аптечка
   category: medical
-  price: 180
+  price: 260
   entities:
-  - MedkitCombat
+  - MedkitCombatFilled
 
 - type: marineSupply
   id: MarineSupplyMedkitAdvanced

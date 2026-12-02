@@ -1,6 +1,6 @@
 # Nestation CC BY-NC 3.0
 ent-NestationReactorCore = ядерный реактор
-    .desc = Водо-водяной реактор 5x5 тепловой мощностью 3 МВт. Топливо загружается в слот, управление с пульта.
+    .desc = Водо-водяной реактор 5x5 тепловой мощностью 3 МВт. Топливо загружается в слот, управление — с пульта.
 ent-NestationFuelAssembly = тепловыделяющая сборка
     .desc = Стандартная сборка низкообогащённого топлива.
 ent-NestationFuelAssemblyHEU = высокообогащённая сборка
@@ -49,7 +49,7 @@ nestation-popup-turbine-trip = Турбина отключена защитой!
 nestation-popup-alarm = Аварийные параметры!
 nestation-popup-excursion = Разгон на мгновенных нейтронах!
 nestation-popup-meltdown = Активная зона расплавилась!
-nestation-popup-critical = Стержни подбросило, в реакторе хаос!
+nestation-popup-critical = Стержни подбросило, реактор идёт вразнос!
 nestation-popup-hydrogen = Взрыв водорода!
 nestation-popup-vessel = Разрыв корпуса реактора, паровой взрыв!
 nestation-popup-flash = Яркая вспышка в районе реактора!
@@ -134,3 +134,7 @@ nestation-warning-ControlLost = Потеряно управление реакт
 nestation-warning-RodsJammed = Стержни заклинило
 cmd-nestation_accident-desc = Запускает аварийный сценарий реактора для проверки взрывов.
 cmd-nestation_accident-help = nestation_accident <animation|chernobyl|blackout|loca|blast [кг ТНТ]|rods|turbine|steam|heat>
+cmd-nestation_diag-desc = Проверяет соединения станции и показывает, какое именно разорвано.
+cmd-nestation_diag-help = nestation_diag
+cmd-nestation_clear-desc = Удаляет все установки, трубы и бассейн Nestation на вашем гриде.
+cmd-nestation_clear-help = nestation_clear

@@ -81,3 +81,37 @@
     autoSpawn: false
     missionId: dday
     spawnDelay: 0
+
+- type: entity
+  id: Acv30RoadZoneSpawn
+  parent: Acv30ZoneSpawn
+  name: ACV-30 road spawn zone
+  components:
+  - type: Acv30Zone
+    group: road
+    vehicle: Acv30CombatVehicle
+
+- type: entity
+  id: Acv30RoadZoneMissionSpawn
+  parent: Acv30ZoneMissionSpawn
+  name: ACV-30 road mission spawn zone
+  components:
+  - type: Acv30Zone
+    group: road
+    vehicle: Acv30CombatVehicle
+
+- type: entity
+  id: Acv30RoadZoneRoute
+  parent: Acv30ZoneRoute
+  name: ACV-30 road route point
+  components:
+  - type: Acv30Zone
+    group: road
+
+- type: entity
+  id: Acv30RoadZoneDetonation
+  parent: Acv30ZoneDetonation
+  name: ACV-30 road detonation zone
+  components:
+  - type: Acv30Zone
+    group: road

@@ -52,7 +52,7 @@ public sealed partial class MarineCivilianLifeSystem : EntitySystem
     {
         "делает глоток пива",
         "отпивает пива из бутылки",
-        "неторопливо прихлёбывает пиво",
+        "неторопливо пьет пиво",
     };
 
     private static readonly string[] CoffeeSips =

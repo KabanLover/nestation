@@ -6,7 +6,7 @@
   id: PainNone
   category: Pain
   icons:
-  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+  - sprite: /Textures/_nestation/Interface/Alerts/pain.rsi
     state: none
   name: alerts-pain-none-name
   description: alerts-pain-none-desc
@@ -15,7 +15,7 @@
   id: PainWeak
   category: Pain
   icons:
-  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+  - sprite: /Textures/_nestation/Interface/Alerts/pain.rsi
     state: weak
   name: alerts-pain-weak-name
   description: alerts-pain-weak-desc
@@ -24,7 +24,7 @@
   id: PainMedium
   category: Pain
   icons:
-  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+  - sprite: /Textures/_nestation/Interface/Alerts/pain.rsi
     state: medium
   name: alerts-pain-medium-name
   description: alerts-pain-medium-desc
@@ -33,7 +33,7 @@
   id: PainStrong
   category: Pain
   icons:
-  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+  - sprite: /Textures/_nestation/Interface/Alerts/pain.rsi
     state: strong
   name: alerts-pain-strong-name
   description: alerts-pain-strong-desc
@@ -42,7 +42,7 @@
   id: PainExtreme
   category: Pain
   icons:
-  - sprite: /Textures/_Nestation/Interface/Alerts/pain.rsi
+  - sprite: /Textures/_nestation/Interface/Alerts/pain.rsi
     state: extreme
   name: alerts-pain-extreme-name
   description: alerts-pain-extreme-desc

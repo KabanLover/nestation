@@ -54,6 +54,7 @@ public sealed partial class MarineMapSystem : EntitySystem
 
         var self = _player.LocalEntity is { } local ? GetNetEntity(local) : NetEntity.Invalid;
         _window.Map.SetBlips(ev.Blips, self);
+        _window.Map.SetFlags(ev.Flags);
         _window.SetCanDraw(ev.CanDraw);
     }
 

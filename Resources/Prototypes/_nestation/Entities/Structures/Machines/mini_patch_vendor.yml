@@ -1,0 +1,55 @@
+# Nestation New City CC BY-NC 3.0
+- type: vendingMachineInventory
+  id: NestationPatchInventory
+  categories:
+  - name: nestation-patch-vendor-category
+    icon: { entity: NestationPatchUS }
+    startingInventory:
+      NestationPatchUS: 30
+      NestationPatchKR: 30
+      NestationPatchIL: 30
+      NestationPatchUN: 30
+      NestationPatchNATO: 30
+
+- type: entity
+  parent: VendingMachine
+  id: NestationVendingMachinePatchMini
+  name: мини-автомат шевронов
+  description: Небольшой настольный автомат. Выдаёт каждому только один шеврон.
+  components:
+  - type: VendingMachine
+    pack: NestationPatchInventory
+  - type: PatchVendor
+  - type: VendingMachineVisuals
+    ejectState: eject-unshaded
+    denyState: deny-unshaded
+    loopDenyAnimation: false
+  - type: Sprite
+    sprite: _nestation/Structures/Machines/mini_patch_vendor.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        hard: false
+        mask: []
+        layer: []
+        density: 20
+  - type: ApcPowerReceiver
+    powerLoad: 60
+  - type: PointLight
+    enabled: false
+    castShadows: false
+    radius: 1
+    energy: 1.5
+    color: "#4a8f84"

@@ -2,11 +2,18 @@
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server._Nestation.Marines;
+using Content.Server._Nestation.NorthKoreanGuard;
+using Content.Server._Nestation.XenoHive;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared.Atmos.Components;
+using Content.Shared._Nestation.XenoHive;
+using Content.Shared.Climbing.Components;
 using Content.Shared.Destructible;
+using Content.Shared.Doors.Components;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.GameObjects;
@@ -27,12 +34,15 @@ namespace Content.Server._Nestation.Acv30;
 public sealed partial class Acv30System : EntitySystem
 {
     private static readonly TimeSpan CrushSoundCooldown = TimeSpan.FromSeconds(0.35);
+    private const int ShotMask = (int) CollisionGroup.BulletImpassable;
 
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDestructibleSystem _destructible = default!;
     [Dependency] private ExplosionSystem _explosion = default!;
     [Dependency] private FlammableSystem _flammable = default!;
     [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MarineReactionSystem _reaction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPointLightSystem _light = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -58,7 +68,11 @@ public sealed partial class Acv30System : EntitySystem
         if (ent.Comp.TurretUid is { } turret && Exists(turret))
             QueueDel(turret);
 
+        if (ent.Comp.GunnerUid is { } gunner && Exists(gunner))
+            QueueDel(gunner);
+
         ent.Comp.TurretUid = null;
+        ent.Comp.GunnerUid = null;
     }
 
     private void OnZoneMapInit(Entity<Acv30ZoneComponent> ent, ref MapInitEvent args)
@@ -165,7 +179,7 @@ public sealed partial class Acv30System : EntitySystem
         if (coords.MapId == MapId.Nullspace)
             return null;
 
-        var route = BuildRoute(zone.Group, coords.MapId);
+        var route = BuildRoute(zone.Group, coords.MapId, coords.Position);
         var rotation = _transform.GetWorldRotation(zoneUid);
 
         if (route.Count > 0)
@@ -186,24 +200,56 @@ public sealed partial class Acv30System : EntitySystem
         return vehicle;
     }
 
-    private List<EntityUid> BuildRoute(string group, MapId map)
+    private List<EntityUid> BuildRoute(string group, MapId map, Vector2 start)
     {
-        var points = new List<(int Index, EntityUid Uid)>();
+        var points = new List<(int Index, EntityUid Uid, Vector2 Pos)>();
         var query = EntityQueryEnumerator<Acv30ZoneComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var zone, out var xform))
         {
             if (zone.Kind != Acv30ZoneKind.Route || zone.Group != group || xform.MapID != map)
                 continue;
 
-            points.Add((zone.Index, uid));
+            points.Add((zone.Index, uid, _transform.GetWorldPosition(xform)));
         }
 
         points.Sort((a, b) => a.Index.CompareTo(b.Index));
 
         var route = new List<EntityUid>(points.Count);
-        foreach (var point in points)
+        var current = start;
+        var first = 0;
+
+        while (first < points.Count)
         {
-            route.Add(point.Uid);
+            var last = first;
+            while (last < points.Count && points[last].Index == points[first].Index)
+            {
+                last++;
+            }
+
+            var bucket = points.GetRange(first, last - first);
+
+            while (bucket.Count > 0)
+            {
+                var best = 0;
+                var bestDistance = float.MaxValue;
+
+                for (var k = 0; k < bucket.Count; k++)
+                {
+                    var distance = (bucket[k].Pos - current).LengthSquared();
+
+                    if (distance >= bestDistance)
+                        continue;
+
+                    bestDistance = distance;
+                    best = k;
+                }
+
+                route.Add(bucket[best].Uid);
+                current = bucket[best].Pos;
+                bucket.RemoveAt(best);
+            }
+
+            first = last;
         }
 
         return route;
@@ -236,7 +282,7 @@ public sealed partial class Acv30System : EntitySystem
             if (xform.MapID == MapId.Nullspace)
                 continue;
 
-            vehicle.Route ??= BuildRoute(vehicle.Group, xform.MapID);
+            vehicle.Route ??= BuildRoute(vehicle.Group, xform.MapID, _transform.GetWorldPosition(xform));
 
             if (vehicle.Route.Count == 0)
                 continue;
@@ -272,13 +318,24 @@ public sealed partial class Acv30System : EntitySystem
                 continue;
             }
 
-            var desired = (destination - pos).ToWorldAngle();
+            Vector2? enemyPos = null;
+            if (vehicle.Combat)
+                enemyPos = UpdateCombat(uid, vehicle, map, pos, now);
+
+            var faceEnemy = enemyPos != null && vehicle.Gunner == null;
+            var steer = faceEnemy ? enemyPos!.Value : destination;
+            var desired = (steer - pos).ToWorldAngle();
             var diff = MathF.IEEERemainder((float) (desired.Theta - rot.Theta), MathF.Tau);
             var maxTurn = vehicle.TurnRate * frameTime;
             var turn = Math.Clamp(diff, -maxTurn, maxTurn);
+            var remaining = MathF.Abs(diff) - MathF.Abs(turn);
+
+            if (enemyPos != null && !faceEnemy)
+                turn = 0f;
+
             rot = new Angle(rot.Theta + turn);
 
-            var speed = MathF.Abs(diff) - MathF.Abs(turn) > vehicle.PivotAngle ? 0f : vehicle.Speed;
+            var speed = enemyPos != null || remaining > vehicle.PivotAngle ? 0f : vehicle.Speed;
 
             pos += rot.ToWorldVec() * speed * frameTime;
             _transform.SetWorldPositionRotation(uid, pos, rot, xform);
@@ -289,7 +346,7 @@ public sealed partial class Acv30System : EntitySystem
                 continue;
             }
 
-            var firing = IsInside(vehicle.Group, Acv30ZoneKind.Fire, map, pos);
+            var firing = !vehicle.Combat && IsInside(vehicle.Group, Acv30ZoneKind.Fire, map, pos);
 
             if (firing && vehicle.TurretPhase == Acv30TurretPhase.Idle)
             {
@@ -297,24 +354,187 @@ public sealed partial class Acv30System : EntitySystem
                 vehicle.TurretTimer = now + TimeSpan.FromSeconds(vehicle.TurretDelay);
             }
 
-            UpdateTurret(uid, vehicle, map, pos, rot, now, frameTime, out var pivot, out var aim);
+            if (vehicle.Combat)
+                StartCannon(vehicle, pos, now);
 
-            var gunFree = vehicle.TurretPhase != Acv30TurretPhase.Aiming && MathF.Abs(vehicle.TurretLocal) < 0.1f;
+            UpdateTurret(uid, vehicle, map, pos, rot, now, frameTime, out var pivot, out var aim, out var turretPos);
 
-            if (firing && gunFree)
-                Shoot(uid, vehicle, map, pivot, aim, now);
+            if (vehicle.Gunner != null)
+            {
+                UpdateGunner(uid, vehicle, map, turretPos, aim, enemyPos, now, frameTime);
+            }
+            else if (vehicle.Combat)
+            {
+                if (enemyPos != null && remaining <= vehicle.CombatAimTolerance)
+                {
+                    var forward = rot.ToWorldVec();
+                    Shoot(uid, vehicle, map, pos + forward * vehicle.HullMgMuzzle, forward, now);
+                }
+                else
+                {
+                    vehicle.NextShot = now;
+                }
+            }
             else
-                vehicle.NextShot = now;
+            {
+                var gunFree = vehicle.TurretPhase != Acv30TurretPhase.Aiming && MathF.Abs(vehicle.TurretLocal) < 0.1f;
+
+                if (firing && gunFree)
+                {
+                    var forward = aim.ToWorldVec();
+                    var right = new Vector2(forward.Y, -forward.X);
+                    Shoot(uid, vehicle, map, pivot + forward * vehicle.MgMuzzle + right * vehicle.MgSide, forward, now);
+                }
+                else
+                {
+                    vehicle.NextShot = now;
+                }
+            }
 
             Crush(uid, vehicle, map, pos, rot, now);
         }
     }
 
-    private void Shoot(EntityUid uid, Acv30VehicleComponent vehicle, MapId map, Vector2 pivot, Angle aim, TimeSpan now)
+    private Vector2? UpdateCombat(EntityUid uid, Acv30VehicleComponent vehicle, MapId map, Vector2 pos, TimeSpan now)
+    {
+        if (vehicle.CombatTarget is { } current && (!Exists(current) || !IsEnemy(vehicle.Team, current)))
+        {
+            vehicle.CombatTarget = null;
+            vehicle.NextScan = TimeSpan.Zero;
+        }
+
+        if (now >= vehicle.NextScan)
+        {
+            vehicle.NextScan = now + TimeSpan.FromSeconds(vehicle.CombatScanInterval);
+            ScanEnemies(uid, vehicle, map, pos);
+        }
+
+        if (vehicle.CombatTarget is not { } enemy)
+        {
+            vehicle.Engaged = false;
+            return null;
+        }
+
+        if (!vehicle.Engaged)
+        {
+            vehicle.Engaged = true;
+
+            if (vehicle.NextCannon <= now)
+                vehicle.NextCannon = now + TimeSpan.FromSeconds(vehicle.CannonFirstDelay);
+        }
+
+        return _transform.GetWorldPosition(enemy);
+    }
+
+    private void ScanEnemies(EntityUid uid, Acv30VehicleComponent vehicle, MapId map, Vector2 pos)
+    {
+        vehicle.Visible.Clear();
+        vehicle.CombatTarget = null;
+
+        var candidates = new List<(float Distance, EntityUid Entity)>();
+        foreach (var (ent, _) in _lookup.GetEntitiesInRange<MobStateComponent>(
+                     new MapCoordinates(pos, map),
+                     vehicle.CombatRange,
+                     LookupFlags.Dynamic | LookupFlags.Sundries))
+        {
+            if (ent == uid || !IsEnemy(vehicle.Team, ent))
+                continue;
+
+            candidates.Add(((_transform.GetWorldPosition(ent) - pos).Length(), ent));
+        }
+
+        candidates.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+
+        var tested = 0;
+        foreach (var (_, ent) in candidates)
+        {
+            if (tested++ >= 16)
+                break;
+
+            if (!HasLineOfSight(uid, vehicle.Team, pos, ent, map))
+                continue;
+
+            vehicle.Visible.Add(ent);
+            vehicle.CombatTarget ??= ent;
+        }
+    }
+
+    private bool HasLineOfSight(EntityUid self, string team, Vector2 from, EntityUid target, MapId map)
+    {
+        var delta = _transform.GetWorldPosition(target) - from;
+        var dist = delta.Length();
+
+        if (dist < 0.5f)
+            return true;
+
+        var ray = new CollisionRay(from, delta / dist, ShotMask);
+
+        foreach (var result in _physics.IntersectRay(map, ray, dist, self, false))
+        {
+            var hit = result.HitEntity;
+
+            if (hit == target || hit == self || result.Distance > dist - 0.35f)
+                continue;
+
+            if (HasComp<ClimbableComponent>(hit))
+                continue;
+
+            if (TryComp<DoorComponent>(hit, out var door) && door.State == DoorState.Open)
+                continue;
+
+            if (HasComp<MobStateComponent>(hit))
+            {
+                if (!_mobState.IsAlive(hit) || IsEnemy(team, hit))
+                    continue;
+
+                return false;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool IsEnemy(string team, EntityUid other)
+    {
+        if (!HasComp<MobStateComponent>(other) || !_mobState.IsAlive(other))
+            return false;
+
+        if (team == "north" && HasComp<ActorComponent>(other))
+            return _reaction.IsPlayerEnemy(other);
+
+        if (team == "south" && HasComp<NorthKoreanGuardComponent>(other))
+            return true;
+
+        if (TryComp<MarineComponent>(other, out var marine))
+            return !marine.Neutral && marine.Team != team;
+
+        return HasComp<XenoCasteComponent>(other) || HasComp<XenoHiveMemberComponent>(other);
+    }
+
+    private void StartCannon(Acv30VehicleComponent vehicle, Vector2 pos, TimeSpan now)
+    {
+        if (vehicle.TurretPhase != Acv30TurretPhase.Idle
+            || !vehicle.Engaged
+            || now < vehicle.NextCannon
+            || vehicle.Visible.Count == 0)
+        {
+            return;
+        }
+
+        var pick = vehicle.Visible[_random.Next(vehicle.Visible.Count)];
+        if (!Exists(pick))
+            return;
+
+        vehicle.TurretTargetUid = pick;
+        vehicle.TurretTarget = _transform.GetWorldPosition(pick);
+        vehicle.TurretPhase = Acv30TurretPhase.Aiming;
+    }
+
+    private void Shoot(EntityUid uid, Acv30VehicleComponent vehicle, MapId map, Vector2 muzzle, Vector2 forward, TimeSpan now)
     {
         var interval = TimeSpan.FromSeconds(1f / vehicle.FireRate);
-        var forward = aim.ToWorldVec();
-        var right = new Vector2(forward.Y, -forward.X);
         var shots = 0;
 
         while (vehicle.NextShot <= now && shots < 3)
@@ -327,7 +547,6 @@ public sealed partial class Acv30System : EntitySystem
                 direction = spread.RotateVec(forward);
             }
 
-            var muzzle = pivot + forward * vehicle.MgMuzzle + right * vehicle.MgSide;
             var projectile = Spawn(vehicle.Projectile, new MapCoordinates(muzzle, map));
 
             _gun.ShootProjectile(projectile, direction, forward * vehicle.Speed, uid, uid, vehicle.ProjectileSpeed);
@@ -364,7 +583,8 @@ public sealed partial class Acv30System : EntitySystem
         TimeSpan now,
         float frameTime,
         out Vector2 pivot,
-        out Angle aim)
+        out Angle aim,
+        out Vector2 turretPos)
     {
         const float step45 = MathF.PI / 4f;
         var snapped = new Angle(MathF.Round((float) rot.Theta / step45) * step45);
@@ -388,6 +608,19 @@ public sealed partial class Acv30System : EntitySystem
         }
 
         var desired = 0f;
+
+        if (vehicle.Combat && vehicle.TurretPhase == Acv30TurretPhase.Aiming)
+        {
+            if (vehicle.TurretTargetUid is { } tracked && Exists(tracked) && IsEnemy(vehicle.Team, tracked))
+            {
+                vehicle.TurretTarget = _transform.GetWorldPosition(tracked);
+            }
+            else
+            {
+                vehicle.TurretPhase = Acv30TurretPhase.Returning;
+                vehicle.TurretTimer = now;
+            }
+        }
 
         if (vehicle.TurretPhase == Acv30TurretPhase.Aiming && vehicle.TurretTarget is { } target)
         {
@@ -413,13 +646,14 @@ public sealed partial class Acv30System : EntitySystem
             vehicle.TurretPhase = Acv30TurretPhase.Returning;
             vehicle.TurretTimer = now + TimeSpan.FromSeconds(vehicle.TurretReturnDelay);
             vehicle.RecoilStart = now;
+            vehicle.NextCannon = now + TimeSpan.FromSeconds(vehicle.CannonInterval);
         }
         else if (vehicle.TurretPhase == Acv30TurretPhase.Returning
                  && now >= vehicle.TurretTimer
                  && MathF.Abs(vehicle.TurretLocal) <= 0.02f)
         {
             vehicle.TurretLocal = 0f;
-            vehicle.TurretPhase = Acv30TurretPhase.Done;
+            vehicle.TurretPhase = vehicle.Combat ? Acv30TurretPhase.Idle : Acv30TurretPhase.Done;
         }
 
         var recoil = 0f;
@@ -430,7 +664,60 @@ public sealed partial class Acv30System : EntitySystem
                 recoil = vehicle.RecoilDistance * (since < 0.05f ? since / 0.05f : 1f - (since - 0.05f) / 0.35f);
         }
 
-        _transform.SetWorldPositionRotation(turret, pivot - aim.ToWorldVec() * recoil, aim);
+        turretPos = pivot - aim.ToWorldVec() * recoil;
+        _transform.SetWorldPositionRotation(turret, turretPos, aim);
+    }
+
+    private void UpdateGunner(
+        EntityUid uid,
+        Acv30VehicleComponent vehicle,
+        MapId map,
+        Vector2 turretPos,
+        Angle turretAim,
+        Vector2? enemyPos,
+        TimeSpan now,
+        float frameTime)
+    {
+        if (vehicle.Gunner is not { } gunnerProto)
+            return;
+
+        var forward = turretAim.ToWorldVec();
+        var right = new Vector2(forward.Y, -forward.X);
+        var pos = turretPos + right * vehicle.GunnerOffset.X + forward * vehicle.GunnerOffset.Y;
+
+        EntityUid gunner;
+        if (vehicle.GunnerUid is { } existing && Exists(existing))
+        {
+            gunner = existing;
+        }
+        else
+        {
+            gunner = Spawn(gunnerProto, new MapCoordinates(pos, map));
+            vehicle.GunnerUid = gunner;
+            vehicle.GunnerAim = (float) turretAim.Theta;
+        }
+
+        var desired = enemyPos != null
+            ? (float) (enemyPos.Value - pos).ToWorldAngle().Theta
+            : (float) turretAim.Theta;
+
+        var diff = MathF.IEEERemainder(desired - vehicle.GunnerAim, MathF.Tau);
+        var maxStep = vehicle.GunnerTurnRate * frameTime;
+        var step = Math.Clamp(diff, -maxStep, maxStep);
+        vehicle.GunnerAim = MathF.IEEERemainder(vehicle.GunnerAim + step, MathF.Tau);
+
+        var aim = new Angle(vehicle.GunnerAim);
+        _transform.SetWorldPositionRotation(gunner, pos, aim);
+
+        if (enemyPos != null && MathF.Abs(diff - step) <= vehicle.GunnerAimTolerance)
+        {
+            var direction = aim.ToWorldVec();
+            Shoot(uid, vehicle, map, pos + direction * vehicle.GunnerMuzzle, direction, now);
+        }
+        else
+        {
+            vehicle.NextShot = now;
+        }
     }
 
     private void FireTurret(
