@@ -11,11 +11,11 @@ using Robust.Shared.Containers;
 
 namespace Content.Server._Nestation.ArmorPatch;
 
-public sealed class ArmorPatchSystem : EntitySystem
+public sealed partial class ArmorPatchSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {

@@ -5,7 +5,7 @@ using Robust.Shared.Configuration;
 
 namespace Content.Server.Nestation;
 
-public sealed class MapShuttleSystem : EntitySystem
+public sealed partial class MapShuttleSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 

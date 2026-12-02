@@ -7,11 +7,11 @@ using Content.Shared.VendingMachines.Components;
 
 namespace Content.Server._Nestation.PatchVendor;
 
-public sealed class PatchVendorSystem : EntitySystem
+public sealed partial class PatchVendorSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {
