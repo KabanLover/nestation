@@ -1,3 +1,4 @@
+// Nestation New City CC BY-NC 3.0
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
@@ -78,10 +79,7 @@ public sealed partial class BanListEui : BaseEui
             ImmutableArray<string> hwids = ["*Hidden*"];
 
             if (_admins.HasAdminFlag(Player, AdminFlags.Pii))
-            {
-                ips = [..ban.Addresses.Select(a => (a.address.ToString(), a.cidrMask))];
                 hwids = [..ban.HWIds.Select(h => h.ToString())];
-            }
 
             list.Add(new SharedBan(
                 ban.Id,
