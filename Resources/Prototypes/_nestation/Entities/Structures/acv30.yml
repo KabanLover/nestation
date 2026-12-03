@@ -117,6 +117,8 @@
     combatRange: 20
     cannonInterval: 10
     gunner: Acv30Gunner
+    strike: Acv30NorthRocket
+    strikeHeight: 20
     wreck: Acv30CombatWreck
 
 - type: entity
@@ -157,6 +159,34 @@
     drawdepth: Overdoors
     layers:
     - state: gunner
+
+- type: entity
+  id: Acv30NorthRocket
+  name: северокорейская ракета
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Sprite
+    sprite: Vehicles/acv30_rocket.rsi
+    noRot: false
+    drawdepth: Overlays
+    layers:
+    - state: body
+    - state: flame
+      shader: unshaded
+  - type: PointLight
+    color: "#ff9a3c"
+    radius: 8
+    energy: 3
+    softness: 1
+    castShadows: false
+  - type: Acv30Rocket
+    flightTime: 1
+    flightSound:
+      path: /Audio/_Nestation/SupportStrike/rocket_flight.ogg
+      params:
+        volume: -12
+        maxDistance: 60
 
 - type: entity
   id: Acv30EffectBase

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-3.0",
+  "copyright": "Created for Nestation New City",
+  "size": {
+    "x": 48,
+    "y": 128
+  },
+  "states": [
+    {
+      "name": "body"
+    },
+    {
+      "name": "flame",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ]
+      ]
+    }
+  ]
+}

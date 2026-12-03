@@ -6,6 +6,7 @@ ent-Acv30CombatVehicle = ACV-30 (с пулемётчиком)
 ent-Acv30CombatWreck = горящий остов ACV-30
     .desc = Выгоревший корпус бронемашины с оплавленной башней и сломанным пулемётом.
 ent-Acv30Gunner = пулемётчик ACV-30
+ent-Acv30NorthRocket = северокорейская ракета
 ent-Acv30Wreck = горящий остов ACV-30
     .desc = Выгоревший корпус бронемашины. Внутри ещё кто-то кричит.
 ent-Acv30Smoke = дым

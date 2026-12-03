@@ -211,6 +211,12 @@ public sealed partial class Acv30VehicleComponent : Component
     public EntProtoId Wreck = "Acv30Wreck";
 
     [DataField]
+    public EntProtoId? Strike;
+
+    [DataField]
+    public float StrikeHeight = 20f;
+
+    [DataField]
     public string ExplosionType = "Default";
 
     [DataField]
@@ -263,6 +269,9 @@ public sealed partial class Acv30VehicleComponent : Component
 
     [ViewVariables]
     public List<EntityUid> Visible = new();
+
+    [ViewVariables]
+    public bool Doomed;
 
     [ViewVariables]
     public EntityUid? GunnerUid;
@@ -340,4 +349,26 @@ public sealed partial class Acv30WreckComponent : Component
 
     [ViewVariables]
     public TimeSpan NextIgnite;
+}
+
+[RegisterComponent]
+public sealed partial class Acv30RocketComponent : Component
+{
+    [DataField]
+    public float FlightTime = 1f;
+
+    [DataField]
+    public SoundSpecifier? FlightSound;
+
+    [ViewVariables]
+    public EntityUid? Vehicle;
+
+    [ViewVariables]
+    public Vector2 StartPos;
+
+    [ViewVariables]
+    public TimeSpan StartedAt;
+
+    [ViewVariables]
+    public bool Impacted;
 }

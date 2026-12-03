@@ -103,6 +103,7 @@ public sealed partial class Acv30System : EntitySystem
         UpdateSpawners(now);
         UpdateVehicles(frameTime, now);
         UpdateRockets();
+        UpdateStrikes(now);
         UpdateWrecks(now);
     }
 
@@ -314,12 +315,12 @@ public sealed partial class Acv30System : EntitySystem
 
             if (target is not { } destination)
             {
-                Detonate(uid, vehicle, xform, pos, rot);
+                Conclude(uid, vehicle, xform, pos, rot, now);
                 continue;
             }
 
             Vector2? enemyPos = null;
-            if (vehicle.Combat)
+            if (vehicle.Combat && !vehicle.Doomed)
                 enemyPos = UpdateCombat(uid, vehicle, map, pos, now);
 
             var faceEnemy = enemyPos != null && vehicle.Gunner == null;
@@ -342,8 +343,13 @@ public sealed partial class Acv30System : EntitySystem
 
             if (IsInside(vehicle.Group, Acv30ZoneKind.Detonation, map, pos))
             {
-                Detonate(uid, vehicle, xform, pos, rot);
-                continue;
+                if (vehicle.Strike == null)
+                {
+                    Detonate(uid, vehicle, xform, pos, rot);
+                    continue;
+                }
+
+                Conclude(uid, vehicle, xform, pos, rot, now);
             }
 
             var firing = !vehicle.Combat && IsInside(vehicle.Group, Acv30ZoneKind.Fire, map, pos);
@@ -354,7 +360,7 @@ public sealed partial class Acv30System : EntitySystem
                 vehicle.TurretTimer = now + TimeSpan.FromSeconds(vehicle.TurretDelay);
             }
 
-            if (vehicle.Combat)
+            if (vehicle.Combat && !vehicle.Doomed)
                 StartCannon(vehicle, pos, now);
 
             UpdateTurret(uid, vehicle, map, pos, rot, now, frameTime, out var pivot, out var aim, out var turretPos);
@@ -850,6 +856,67 @@ public sealed partial class Acv30System : EntitySystem
             return;
 
         _physics.ApplyLinearImpulse(mob, direction * (pushSpeed - current) * body.Mass, body: body);
+    }
+
+    private void Conclude(EntityUid uid, Acv30VehicleComponent vehicle, TransformComponent xform, Vector2 pos, Angle rot, TimeSpan now)
+    {
+        if (vehicle.Strike is not { } strike)
+        {
+            Detonate(uid, vehicle, xform, pos, rot);
+            return;
+        }
+
+        if (vehicle.Doomed)
+            return;
+
+        vehicle.Doomed = true;
+
+        var start = pos + new Vector2(0f, vehicle.StrikeHeight);
+        var rocket = Spawn(strike, new MapCoordinates(start, xform.MapID));
+        var rocketComp = EnsureComp<Acv30RocketComponent>(rocket);
+        rocketComp.Vehicle = uid;
+        rocketComp.StartPos = start;
+        rocketComp.StartedAt = now;
+
+        _transform.SetWorldRotation(rocket, Angle.Zero);
+        _audio.PlayPvs(rocketComp.FlightSound, rocket);
+    }
+
+    private void UpdateStrikes(TimeSpan now)
+    {
+        var query = EntityQueryEnumerator<Acv30RocketComponent>();
+        while (query.MoveNext(out var uid, out var rocket))
+        {
+            if (rocket.Impacted)
+                continue;
+
+            if (rocket.Vehicle is not { } vehicleUid
+                || !Exists(vehicleUid)
+                || !TryComp<Acv30VehicleComponent>(vehicleUid, out var vehicle)
+                || !TryComp<TransformComponent>(vehicleUid, out var vehicleXform))
+            {
+                QueueDel(uid);
+                continue;
+            }
+
+            var (target, rot) = _transform.GetWorldPositionRotation(vehicleXform);
+            var t = Math.Clamp((float) (now - rocket.StartedAt).TotalSeconds / rocket.FlightTime, 0f, 1f);
+            var eased = 0.5f * t + 0.5f * t * t;
+            var position = Vector2.Lerp(rocket.StartPos, target, eased);
+
+            _transform.SetWorldPosition(uid, position);
+
+            var direction = target - position;
+            if (direction.LengthSquared() > 0.01f)
+                _transform.SetWorldRotation(uid, direction.ToWorldAngle());
+
+            if (t < 1f)
+                continue;
+
+            rocket.Impacted = true;
+            Detonate(vehicleUid, vehicle, vehicleXform, target, rot);
+            QueueDel(uid);
+        }
     }
 
     private void Detonate(EntityUid uid, Acv30VehicleComponent vehicle, TransformComponent xform, Vector2 pos, Angle rot)

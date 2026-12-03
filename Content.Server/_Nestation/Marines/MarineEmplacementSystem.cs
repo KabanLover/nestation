@@ -74,18 +74,6 @@ public sealed partial class MarineEmplacementSystem : EntitySystem
 
         comp.Destroyed = true;
 
-        foreach (var piece in comp.Pieces)
-        {
-            if (!Exists(piece) || !HasComp<MarineSandbagComponent>(piece))
-                continue;
-
-            if (TryComp<FixturesComponent>(piece, out var fixtures)
-                && fixtures.Fixtures.TryGetValue("cover", out var cover))
-            {
-                _physics.SetHard(piece, cover, true, fixtures);
-            }
-        }
-
         if (comp.SeatUid is { } seat && TryComp<MarineGunSeatComponent>(seat, out var seatComp))
         {
             seatComp.Active = false;

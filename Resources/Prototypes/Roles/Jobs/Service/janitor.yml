@@ -21,7 +21,7 @@
   equipment:
     shoes: ClothingShoesGaloshes
     id: JanitorPDA
-    ears: ClothingHeadsetService
+    ears: ClothingHeadsetGrey
     belt: ClothingBeltJanitorFilled
   #storage:
     #back:
@@ -34,7 +34,7 @@
     id: JanitorPDA
     gloves: ClothingHandsGlovesJanitor
     head: ClothingHeadHatCatEars
-    ears: ClothingHeadsetService
+    ears: ClothingHeadsetGrey
     belt: ClothingBeltJanitorFilled
 
 - type: chameleonOutfit
