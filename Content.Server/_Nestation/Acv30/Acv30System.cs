@@ -893,7 +893,7 @@ public sealed partial class Acv30System : EntitySystem
             if (rocket.Vehicle is not { } vehicleUid
                 || !Exists(vehicleUid)
                 || !TryComp<Acv30VehicleComponent>(vehicleUid, out var vehicle)
-                || !TryComp<TransformComponent>(vehicleUid, out var vehicleXform))
+                || !TryComp(vehicleUid, out TransformComponent? vehicleXform))
             {
                 QueueDel(uid);
                 continue;
