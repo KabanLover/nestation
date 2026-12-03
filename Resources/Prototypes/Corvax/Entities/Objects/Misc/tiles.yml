@@ -221,21 +221,6 @@
   - type: Stack
     stackType: FloorTileItemWoodParquetLight
 
-- type: tile
-  id: FloorWoodParquetLight
-  name: tiles-wood-parquet-light
-  sprite: /Textures/Corvax/Tiles/wood_parquet_light.png
-  variants: 4
-  baseTurf: Plating
-  isSubfloor: false
-  deconstructTools: [ Prying ]
-  footstepSounds:
-    collection: FootstepWood
-  barestepSounds:
-    collection: BarestepWood
-  itemDrop: FloorTileItemWoodLight
-  heatCapacity: 10000
-
 - type: entity
   name: parquet red wood floor
   parent: FloorTileItemBaseCorvax
