@@ -192,6 +192,7 @@
     - MagazineLightRifleBox
     - MagazineLightRifleBox
     - MagazineLightRifleBox
+    - MagazineLightRifleBox
 
 - type: startingGear
   id: MarineCommanderGear
@@ -226,8 +227,6 @@
     outerClothing: ClothingOuterVestWebMerc
     back: ClothingBackpackMerc
     belt: ClothingBeltMercWebbing
-    eyes: ClothingEyesGlassesMercenary
-    mask: ClothingMaskBandMerc
     ears: ClothingHeadsetMarine
     id: MarinePrivateIDCard
   inhand:
@@ -245,14 +244,21 @@
     jumpsuit: ClothingUniformJumpsuitMercenary
     shoes: ClothingShoesBootsMercFilled
     gloves: ClothingHandsGlovesMercFingerless
-    head: ClothingHeadHelmetMerc
+    head: ClothingHeadHelmetKoreanMedic
     outerClothing: ClothingOuterVestWebMerc
     back: ClothingBackpackMerc
     belt: ClothingBeltMercWebbing
     eyes: ClothingEyesGlassesMercenary
-    mask: ClothingMaskBandMerc
     ears: ClothingHeadsetMarine
     id: MarineMedicIDCard
+  inhand:
+  - WeaponRifleLecter
+  storage:
+    back:
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
 
 - type: startingGear
   id: MarineLogisticianGear
@@ -260,11 +266,8 @@
     jumpsuit: ClothingUniformJumpsuitMercenary
     shoes: ClothingShoesBootsMercFilled
     gloves: ClothingHandsGlovesMercFingerless
-    head: ClothingHeadHelmetMerc
     outerClothing: ClothingOuterVestWebMerc
     back: ClothingBackpackMerc
     belt: ClothingBeltMercWebbing
-    eyes: ClothingEyesGlassesMercenary
-    mask: ClothingMaskBandMerc
     ears: ClothingHeadsetMarine
     id: MarineLogisticianIDCard

@@ -2,7 +2,7 @@
   id: Bagel
   mapName: 'Bagel Station'
   mapPath: /Maps/bagel.yml
-  minPlayers: 30 # Corvax
+  minPlayers: 0
   stations:
     Bagel:
       stationProto: StandardNanotrasenStation
