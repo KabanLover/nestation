@@ -212,18 +212,24 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
         // Warn typing indicator about change
         _controller.NotifyChatTextChange();
+
+        _controller.UpdateTypingPreview(this);
     }
 
     private void OnFocusEnter(LineEditEventArgs args)
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(true);
+
+        _controller.UpdateTypingPreview(this);
     }
 
     private void OnFocusExit(LineEditEventArgs args)
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(false);
+
+        _controller.ClearTypingPreview();
     }
 
     protected override void Dispose(bool disposing)
