@@ -20,7 +20,7 @@ namespace Content.Client._Nestation.Light;
 /// <summary>
 /// Captures what glows on its own (screens, lamps, airlock lights) for <see cref="GlobalIlluminationOverlay"/>.
 /// </summary>
-public sealed class LightEmissionOverlay : Overlay
+public sealed partial class LightEmissionOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> _emissionShader = "GiEmissionExtract";
     private static readonly ProtoId<ShaderPrototype> _maskShader = "GiClear";

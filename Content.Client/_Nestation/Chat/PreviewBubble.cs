@@ -13,7 +13,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._Nestation.Chat;
 
-public sealed class PreviewBubble : Control
+public sealed partial class PreviewBubble : Control
 {
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;

@@ -6,7 +6,7 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._Nestation.Light;
 
-public sealed class LightingSystem : EntitySystem
+public sealed partial class LightingSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IOverlayManager _overlay = default!;
