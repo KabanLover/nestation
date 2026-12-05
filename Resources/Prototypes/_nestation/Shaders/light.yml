@@ -1,0 +1,54 @@
+- type: shader
+  id: LightTonemapCopy
+  kind: source
+  path: "/Textures/_nestation/Shaders/light_tonemap_copy.swsl"
+
+- type: shader
+  id: LightTonemap
+  kind: source
+  path: "/Textures/_nestation/Shaders/light_tonemap.swsl"
+
+- type: shader
+  id: GiSeed
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_seed.swsl"
+
+- type: shader
+  id: GiJumpFlood
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_jump_flood.swsl"
+
+- type: shader
+  id: GiTrace
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_trace.swsl"
+
+- type: shader
+  id: GiComposite
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_composite.swsl"
+
+- type: shader
+  id: GiDebug
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_debug.swsl"
+
+- type: shader
+  id: GiCopy
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_copy.swsl"
+
+- type: shader
+  id: GiEmissionExtract
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_emission_extract.swsl"
+
+- type: shader
+  id: GiEmissionSeed
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_emission_seed.swsl"
+
+- type: shader
+  id: GiClear
+  kind: source
+  path: "/Textures/_nestation/Shaders/gi_clear.swsl"

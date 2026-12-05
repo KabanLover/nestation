@@ -1,0 +1,438 @@
+# Nestation New City CC BY-NC 3.0
+- type: entity
+  parent: MarkerBase
+  id: ResidentWaypoint
+  name: resident waypoint
+  description: A point of a resident route. Residents with the same route id visit these points one by one, ordered by the order field, or in random order when their spawner is set to shuffle.
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: ResidentWaypoint
+    route: hallway
+    area: hallway
+    order: 0
+    dwellMin: 15
+    dwellMax: 60
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointHallway
+  name: resident waypoint (hallway)
+  components:
+  - type: ResidentWaypoint
+    route: hallway
+    area: hallway
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointBar
+  name: resident waypoint (bar)
+  components:
+  - type: ResidentWaypoint
+    route: bar
+    area: bar
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointKitchen
+  name: resident waypoint (kitchen)
+  components:
+  - type: ResidentWaypoint
+    route: kitchen
+    area: kitchen
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointBotany
+  name: resident waypoint (botany)
+  components:
+  - type: ResidentWaypoint
+    route: botany
+    area: botany
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointCargo
+  name: resident waypoint (cargo)
+  components:
+  - type: ResidentWaypoint
+    route: cargo
+    area: cargo
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointSalvage
+  name: resident waypoint (salvage)
+  components:
+  - type: ResidentWaypoint
+    route: salvage
+    area: salvage
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointEngineering
+  name: resident waypoint (engineering)
+  components:
+  - type: ResidentWaypoint
+    route: engineering
+    area: engineering
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointAtmos
+  name: resident waypoint (atmos)
+  components:
+  - type: ResidentWaypoint
+    route: atmos
+    area: atmos
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointMedbay
+  name: resident waypoint (medbay)
+  components:
+  - type: ResidentWaypoint
+    route: medbay
+    area: medbay
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointScience
+  name: resident waypoint (science)
+  components:
+  - type: ResidentWaypoint
+    route: science
+    area: science
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointSecurity
+  name: resident waypoint (security)
+  components:
+  - type: ResidentWaypoint
+    route: security
+    area: security
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointBridge
+  name: resident waypoint (bridge)
+  components:
+  - type: ResidentWaypoint
+    route: bridge
+    area: bridge
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointDorms
+  name: resident waypoint (dorms)
+  components:
+  - type: ResidentWaypoint
+    route: dorms
+    area: dorms
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointLibrary
+  name: resident waypoint (library)
+  components:
+  - type: ResidentWaypoint
+    route: library
+    area: library
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointChapel
+  name: resident waypoint (chapel)
+  components:
+  - type: ResidentWaypoint
+    route: chapel
+    area: chapel
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointJanitor
+  name: resident waypoint (janitor)
+  components:
+  - type: ResidentWaypoint
+    route: janitor
+    area: janitor
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointTheatre
+  name: resident waypoint (theatre)
+  components:
+  - type: ResidentWaypoint
+    route: theatre
+    area: theatre
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointGym
+  name: resident waypoint (gym)
+  components:
+  - type: ResidentWaypoint
+    route: gym
+    area: gym
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointArrivals
+  name: resident waypoint (arrivals)
+  components:
+  - type: ResidentWaypoint
+    route: arrivals
+    area: arrivals
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointMaintenance
+  name: resident waypoint (maintenance)
+  components:
+  - type: ResidentWaypoint
+    route: maintenance
+    area: maintenance
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointSeat
+  name: resident waypoint (seat)
+  description: A resident walks here and sits on the nearest chair or stool for a while.
+  components:
+  - type: ResidentWaypoint
+    kind: Seat
+    dwellMin: 40
+    dwellMax: 150
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointBarSeat
+  name: resident waypoint (bar seat)
+  description: A resident walks here and sits on the nearest bar stool for a while.
+  components:
+  - type: ResidentWaypoint
+    route: bar
+    area: bar
+    kind: Seat
+    dwellMin: 40
+    dwellMax: 150
+
+- type: entity
+  parent: ResidentWaypoint
+  id: ResidentWaypointWall
+  name: resident waypoint (wall)
+  description: A resident walks here and stands facing the direction of this marker, usually towards a wall.
+  components:
+  - type: ResidentWaypoint
+    kind: Wall
+    dwellMin: 20
+    dwellMax: 80
+
+- type: entity
+  parent: MarkerBase
+  id: ResidentSpawner
+  name: resident spawner
+  description: Keeps a small group of ordinary residents alive. Each resident is generated at random and follows waypoints of the route chosen in the routes field.
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: ResidentSpawner
+    routes:
+    - hallway
+    count: 4
+    radius: 2
+    interval: 20
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerHallway
+  name: resident spawner (hallway)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - hallway
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerBar
+  name: resident spawner (bar)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - bar
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerKitchen
+  name: resident spawner (kitchen)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - kitchen
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerBotany
+  name: resident spawner (botany)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - botany
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerCargo
+  name: resident spawner (cargo)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - cargo
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerSalvage
+  name: resident spawner (salvage)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - salvage
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerEngineering
+  name: resident spawner (engineering)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - engineering
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerAtmos
+  name: resident spawner (atmos)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - atmos
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerMedbay
+  name: resident spawner (medbay)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - medbay
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerScience
+  name: resident spawner (science)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - science
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerSecurity
+  name: resident spawner (security)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - security
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerBridge
+  name: resident spawner (bridge)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - bridge
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerDorms
+  name: resident spawner (dorms)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - dorms
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerLibrary
+  name: resident spawner (library)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - library
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerChapel
+  name: resident spawner (chapel)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - chapel
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerJanitor
+  name: resident spawner (janitor)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - janitor
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerTheatre
+  name: resident spawner (theatre)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - theatre
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerGym
+  name: resident spawner (gym)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - gym
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerArrivals
+  name: resident spawner (arrivals)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - arrivals
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerMaintenance
+  name: resident spawner (maintenance)
+  components:
+  - type: ResidentSpawner
+    routes:
+    - maintenance
+
+- type: entity
+  parent: ResidentSpawner
+  id: ResidentSpawnerShuffle
+  name: resident spawner (random order)
+  description: Residents of this spawner visit the waypoints of their route in random order.
+  components:
+  - type: ResidentSpawner
+    shuffle: true
