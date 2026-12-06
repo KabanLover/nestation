@@ -52,3 +52,8 @@
   id: GiClear
   kind: source
   path: "/Textures/_nestation/Shaders/gi_clear.swsl"
+
+- type: shader
+  id: MiamiGrade
+  kind: source
+  path: "/Textures/_nestation/Shaders/miami_grade.swsl"

@@ -24,6 +24,7 @@ using Content.Shared.Stunnable;
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Nestation.Pain;
 
@@ -41,6 +42,7 @@ public sealed partial class PainSystem : SharedPainSystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly record struct Profile(float Gain, float Cap, float Decay, float Floor);
 
@@ -85,6 +87,9 @@ public sealed partial class PainSystem : SharedPainSystem
     private const float MoanInterval = 120f;
     private const float WeakPulseInterval = 25f;
     private const float FireGraceTime = 4f;
+    private const float ShockDuration = 15f;
+    private const float ShockCooldownTime = 30f;
+    private const float ShockWakePain = 62f;
 
     private const float FentanylSpeed = 0.55f;
     private const float TramadolStamina = 0.55f;
@@ -377,17 +382,29 @@ public sealed partial class PainSystem : SharedPainSystem
 
     private void UpdateAlert(EntityUid uid, PainComponent comp)
     {
-        var want = _mobState.IsAlive(uid) ? (int) comp.Level : PainAlerts.Length;
+        var alive = _mobState.IsAlive(uid);
+        var level = alive ? (int) comp.Level : PainAlerts.Length;
+        var shock = alive && comp.Shock;
+        var key = level + (shock ? 10 : 0);
 
-        if (want == comp.AlertState)
+        if (key == comp.AlertState)
             return;
 
-        comp.AlertState = want;
+        comp.AlertState = key;
 
-        if (want >= PainAlerts.Length)
+        if (level >= PainAlerts.Length)
+        {
             _alerts.ClearAlertCategory(uid, PainCategory);
+        }
+        else if (shock)
+        {
+            var now = _timing.CurTime;
+            _alerts.ShowAlert(uid, PainAlerts[level], cooldown: (now, now + TimeSpan.FromSeconds(comp.ShockTimer)));
+        }
         else
-            _alerts.ShowAlert(uid, PainAlerts[want]);
+        {
+            _alerts.ShowAlert(uid, PainAlerts[level]);
+        }
     }
 
     private void TickChannels(EntityUid uid, PainComponent comp, float dt)
@@ -550,7 +567,32 @@ public sealed partial class PainSystem : SharedPainSystem
             changed = true;
         }
 
-        var shock = level == PainLevel.Extreme && alive && comp.FireGrace <= 0f;
+        bool shock;
+
+        if (comp.Shock)
+        {
+            comp.ShockTimer -= dt;
+            shock = level == PainLevel.Extreme && alive;
+
+            if (shock && comp.ShockTimer <= 0f)
+            {
+                shock = false;
+                EndShockByTimer(comp);
+            }
+        }
+        else
+        {
+            if (comp.ShockCooldown > 0f)
+                comp.ShockCooldown -= dt;
+
+            shock = level == PainLevel.Extreme &&
+                    alive &&
+                    comp.FireGrace <= 0f &&
+                    comp.ShockCooldown <= 0f;
+
+            if (shock)
+                comp.ShockTimer = ShockDuration;
+        }
 
         if (shock != comp.Shock)
         {
@@ -583,6 +625,20 @@ public sealed partial class PainSystem : SharedPainSystem
 
         if (changed)
             Dirty(uid, comp);
+    }
+
+    private void EndShockByTimer(PainComponent comp)
+    {
+        _scratch.Clear();
+        _scratch.AddRange(comp.Channels.Keys);
+
+        foreach (var kind in _scratch)
+        {
+            if (comp.Channels[kind] > ShockWakePain)
+                comp.Channels[kind] = ShockWakePain;
+        }
+
+        comp.ShockCooldown = ShockCooldownTime;
     }
 
     private void OnLevelChanged(EntityUid uid, PainComponent comp, PainLevel from, PainLevel to)
@@ -1042,6 +1098,8 @@ public sealed partial class PainSystem : SharedPainSystem
         comp.DepressionClear = 0f;
         comp.Arrest = false;
         comp.Shock = false;
+        comp.ShockTimer = 0f;
+        comp.ShockCooldown = 0f;
         comp.Level = PainLevel.None;
         comp.Intensity = 0f;
         comp.RawPain = 0f;

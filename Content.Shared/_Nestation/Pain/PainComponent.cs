@@ -116,4 +116,10 @@ public sealed partial class PainComponent : Component
 
     [ViewVariables]
     public int AlertState = -1;
+
+    [ViewVariables]
+    public float ShockTimer;
+
+    [ViewVariables]
+    public float ShockCooldown;
 }

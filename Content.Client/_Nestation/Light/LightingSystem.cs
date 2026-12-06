@@ -14,9 +14,11 @@ public sealed partial class LightingSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        Log.Info($"Nestation lighting started: gi={_cfg.GetCVar(NestationLightCVars.GlobalIllumination)}, miami={_cfg.GetCVar(NestationLightCVars.Miami)}, tonemap={_cfg.GetCVar(NestationLightCVars.LightTonemap)}");
         Subs.CVar(_cfg, NestationLightCVars.LightTonemap, _ => UpdateTonemapOverlay());
         Subs.CVar(_cfg, NestationLightCVars.LightBoost, _ => UpdateTonemapOverlay());
         Subs.CVar(_cfg, NestationLightCVars.GlobalIllumination, OnGlobalIlluminationChanged, true);
+        Subs.CVar(_cfg, NestationLightCVars.Miami, OnMiamiChanged, true);
         UpdateTonemapOverlay();
     }
 
@@ -26,6 +28,30 @@ public sealed partial class LightingSystem : EntitySystem
         _overlay.RemoveOverlay<LightTonemapOverlay>();
         _overlay.RemoveOverlay<GlobalIlluminationOverlay>();
         _overlay.RemoveOverlay<LightEmissionOverlay>();
+        _overlay.RemoveOverlay<MiamiGradeOverlay>();
+    }
+
+    private void OnMiamiChanged(bool enabled)
+    {
+        if (!enabled)
+        {
+            _overlay.RemoveOverlay<MiamiGradeOverlay>();
+            Log.Info("Nestation lighting: miami overlay removed");
+            return;
+        }
+
+        if (_overlay.HasOverlay<MiamiGradeOverlay>())
+            return;
+
+        try
+        {
+            _overlay.AddOverlay(new MiamiGradeOverlay());
+            Log.Info("Nestation lighting: miami overlay added");
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Nestation lighting: miami overlay failed to start: {e}");
+        }
     }
 
     private void OnGlobalIlluminationChanged(bool enabled)

@@ -13,6 +13,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
     public sealed partial class AlertControl : BaseButton
     {
         [Dependency] private IEntityManager _entityManager = default!;
+        [Dependency] private IGameTiming _timing = default!;
 
         private readonly SpriteSystem _sprite;
 
@@ -40,6 +41,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
         private readonly SpriteView _icon;
         private readonly CooldownGraphic _cooldownGraphic;
+        private readonly Label _cooldownLabel;
 
         private EntityUid _spriteViewEntity;
 
@@ -76,6 +78,14 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
                 MaxSize = new Vector2(64, 64)
             };
             Children.Add(_cooldownGraphic);
+            _cooldownLabel = new Label
+            {
+                HorizontalAlignment = HAlignment.Center,
+                VerticalAlignment = VAlignment.Center,
+                FontColorOverride = Color.White,
+                Visible = false
+            };
+            Children.Add(_cooldownLabel);
         }
 
         private Control SupplyTooltip(Control? sender)
@@ -110,7 +120,15 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
             {
                 _cooldownGraphic.Visible = false;
                 _cooldownGraphic.Progress = 0;
+                _cooldownLabel.Visible = false;
                 return;
+            }
+
+            if (Alert.ID == "PainExtreme")
+            {
+                var left = Cooldown.Value.End - _timing.CurTime;
+                _cooldownLabel.Visible = left > TimeSpan.Zero;
+                _cooldownLabel.Text = ((int) Math.Ceiling(left.TotalSeconds)).ToString();
             }
 
             _cooldownGraphic.FromTime(Cooldown.Value.Start, Cooldown.Value.End);
